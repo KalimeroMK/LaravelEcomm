@@ -124,4 +124,23 @@ class StoreOrderActionTest extends ActionTestCase
 
         $this->assertEquals('CUSTOM-123', $result->order_number);
     }
+
+    public function testExecuteKeepsPaidStatusFromPaymentControllers(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $result = app(StoreOrderAction::class)->execute(OrderDTO::fromArray([
+            'user_id' => $user->id,
+            'sub_total' => 50,
+            'total_amount' => 60,
+            'quantity' => 1,
+            'payment_method' => 'stripe',
+            'payment_status' => 'paid',
+            'status' => 'pending',
+            'transaction_reference' => 'ch_test',
+        ]));
+
+        $this->assertSame('paid', $result->fresh()->payment_status);
+    }
 }

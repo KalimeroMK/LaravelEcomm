@@ -173,4 +173,44 @@ class OrderApiTest extends TestCase
             'total_amount' => $expectedTotal,
         ]);
     }
+
+    #[Test]
+    public function customer_cannot_choose_order_owner_or_payment_status(): void
+    {
+        $this->postOrderAs($this->user, User::factory()->create())->assertSuccessful();
+
+        $order = Order::where('order_number', 'API-TEST-1')->firstOrFail();
+        $this->assertSame($this->user->id, $order->user_id);
+        $this->assertSame('pending', $order->payment_status);
+    }
+
+    #[Test]
+    public function admin_can_choose_order_owner_and_payment_status(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(\Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin']));
+        $customer = User::factory()->create();
+
+        $this->postOrderAs($admin, $customer)->assertSuccessful();
+
+        $order = Order::where('order_number', 'API-TEST-1')->firstOrFail();
+        $this->assertSame($customer->id, $order->user_id);
+        $this->assertSame('paid', $order->payment_status);
+    }
+
+    private function postOrderAs(User $actor, User $owner): \Illuminate\Testing\TestResponse
+    {
+        return $this->withToken($actor->createToken('test-token')->plainTextToken)
+            ->postJson('/api/v1/orders', [
+                'order_number' => 'API-TEST-1',
+                'user_id' => $owner->id,
+                'sub_total' => 100,
+                'shipping_id' => $this->shipping->id,
+                'total_amount' => 115,
+                'quantity' => 1,
+                'payment_method' => 'stripe',
+                'payment_status' => 'paid',
+                'status' => 'pending',
+            ]);
+    }
 }
