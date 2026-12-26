@@ -7,6 +7,7 @@ namespace Modules\Billing\Providers;
 use Config;
 use Illuminate\Support\ServiceProvider;
 use Modules\Core\Traits\AutoRegistersCommands;
+use Omnipay\PayPal\RestGateway;
 
 class BillingServiceProvider extends ServiceProvider
 {
@@ -66,6 +67,17 @@ class BillingServiceProvider extends ServiceProvider
         $this->app->register(RouteServiceProvider::class);
 
         $this->app->singleton(\Modules\Billing\Services\WishlistService::class);
+
+        $this->app->bind(RestGateway::class, function (): RestGateway {
+            $mode = config('paypal.mode') === 'live' ? 'live' : 'sandbox';
+
+            $gateway = new RestGateway;
+            $gateway->setClientId(config("paypal.{$mode}.client_id"));
+            $gateway->setSecret(config("paypal.{$mode}.client_secret"));
+            $gateway->setTestMode($mode === 'sandbox');
+
+            return $gateway;
+        });
     }
 
     /**

@@ -7,24 +7,22 @@ namespace Modules\Billing\Http\Controllers;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
+use Modules\Billing\Actions\Paypal\CompletePaypalChargeAction;
 use Modules\Billing\Actions\Paypal\CreatePaypalChargeAction;
 use Modules\Billing\DTOs\PaypalDTO;
 use Modules\Core\Helpers\Helper;
-use Modules\Core\Helpers\Payment;
 use Modules\Core\Http\Controllers\Api\CoreController;
 use Modules\Order\Actions\StoreOrderAction;
 use Modules\Order\DTOs\OrderDTO;
 
 class PaypalController extends CoreController
 {
-    private Payment $payment;
-
     private CreatePaypalChargeAction $createAction;
 
-    public function __construct(Payment $payment, CreatePaypalChargeAction $createAction)
+    public function __construct(CreatePaypalChargeAction $createAction)
     {
-        $this->payment = $payment;
         $this->createAction = $createAction;
     }
 
@@ -36,9 +34,15 @@ class PaypalController extends CoreController
      */
     public function charge(Request $request)
     {
+        $pendingOrder = session('pending_order');
+
+        if (! $pendingOrder) {
+            return redirect()->route('front.checkout')->with('error', 'No pending order found. Please try again.');
+        }
+
         try {
             $dto = new PaypalDTO(
-                amount: $this->payment->calculate($request),
+                amount: round((float) $pendingOrder['total_amount'], 2),
                 currency: config('paypal.currency'),
                 returnUrl: route('payment.success'),
                 cancelUrl: route('payment.cancel')
@@ -46,6 +50,9 @@ class PaypalController extends CoreController
             $response = $this->createAction->execute($dto);
 
             if ($response->isRedirect()) {
+                // success() only accepts the payment created for this order.
+                session()->put('pending_order.paypal_payment_id', $response->getTransactionReference());
+
                 return $response->getRedirectResponse();
             }
 
@@ -55,15 +62,23 @@ class PaypalController extends CoreController
         }
     }
 
-    public function success(Request $request, StoreOrderAction $storeOrderAction): RedirectResponse|string
+    public function success(Request $request, StoreOrderAction $storeOrderAction, CompletePaypalChargeAction $completeAction): RedirectResponse|string
     {
         $paymentId = $request->input('paymentId');
+        $payerId = $request->input('PayerID');
         $pendingOrder = session('pending_order');
         
         if (!$pendingOrder) {
             return redirect()->route('front.index')->with('error', 'No pending order found.');
         }
-        
+
+        if (! is_string($paymentId) || ! is_string($payerId) || $payerId === ''
+            || $paymentId !== ($pendingOrder['paypal_payment_id'] ?? null)) {
+            return redirect()->route('front.checkout')->with('error', 'PayPal payment could not be verified.');
+        }
+
+        $captured = false;
+
         try {
             // Get cart items before clearing
             $userId = $pendingOrder['user_id'] ?? '';
@@ -73,8 +88,25 @@ class PaypalController extends CoreController
                 return redirect()->route('front.cart')->with('error', 'Your cart is empty.');
             }
             
-            // Update order data with PayPal payment info
-            $pendingOrder['payment_status'] = 'paid';
+            // The buyer approved the amount of the original cart.
+            if (abs((float) $cartItems->sum('amount') - (float) $pendingOrder['sub_total']) >= 0.01) {
+                return redirect()->route('front.checkout')->with('error', 'Your cart has changed. Please check out again.');
+            }
+
+            $response = $completeAction->execute($paymentId, $payerId);
+            $payment = $response->getData();
+
+            if (! $response->isSuccessful() || ($payment['state'] ?? null) !== 'approved') {
+                Log::warning('PayPal payment was not completed', ['payment_id' => $paymentId, 'message' => $response->getMessage()]);
+
+                return redirect()->route('front.checkout')->with('error', 'PayPal payment was not completed.');
+            }
+
+            $captured = true;
+
+            // An approved payment can still have a pending sale, e.g. an eCheck.
+            $saleState = $payment['transactions'][0]['related_resources'][0]['sale']['state'] ?? null;
+            $pendingOrder['payment_status'] = $saleState === 'completed' ? 'paid' : 'pending';
             $pendingOrder['transaction_reference'] = $paymentId;
             
             // Create the order
@@ -113,6 +145,12 @@ class PaypalController extends CoreController
             
             return redirect()->route('front.index')->with('success', 'Payment successful! Order number: ' . $order->order_number);
         } catch (Exception $e) {
+            Log::error('PayPal checkout failed: '.$e->getMessage(), ['payment_id' => $paymentId, 'captured' => $captured]);
+
+            if (! $captured) {
+                return redirect()->route('front.checkout')->with('error', 'PayPal payment could not be verified.');
+            }
+
             return redirect()->route('front.index')->with('error', 'Payment succeeded but order creation failed. Please contact support. Error: ' . $e->getMessage());
         }
     }
