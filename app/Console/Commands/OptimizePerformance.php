@@ -98,10 +98,9 @@ class OptimizePerformance extends Command
     {
         // Analyze tables for better query performance
         $this->line('  - Analyzing database tables...');
-        $tables = Schema::getAllTables();
+        $tables = Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false);
 
-        foreach ($tables as $table) {
-            $tableName = $table->name;
+        foreach ($tables as $tableName) {
             if ($tableName !== 'migrations') {
                 try {
                     DB::statement("ANALYZE TABLE `{$tableName}`");
