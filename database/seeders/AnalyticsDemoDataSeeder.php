@@ -157,11 +157,10 @@ class AnalyticsDemoDataSeeder extends Seeder
         ];
 
         foreach ($brands as $brand) {
-            $br = new Brand;
-            $br->title = $brand;
-            $br->slug = mb_strtolower(str_replace(' ', '-', $brand));
-            $br->status = 'active';
-            $br->save();
+            Brand::firstOrCreate(
+                ['slug' => mb_strtolower(str_replace(' ', '-', $brand))],
+                ['title' => $brand, 'status' => 'active'],
+            );
         }
     }
 

@@ -6,6 +6,9 @@ namespace App\Console\Commands;
 
 use Database\Seeders\AnalyticsDemoDataSeeder;
 use Illuminate\Console\Command;
+use Modules\Order\Models\Order;
+use Modules\Product\Models\Product;
+use Modules\User\Models\User;
 
 class GenerateAnalyticsDemoData extends Command
 {
@@ -47,15 +50,14 @@ class GenerateAnalyticsDemoData extends Command
 
     private function clearExistingData()
     {
-        // Clear existing demo data (be careful with this in production)
-        \Modules\Order\Models\OrderItem::truncate();
-        \Modules\Order\Models\Order::truncate();
+        // Only rows AnalyticsDemoDataSeeder created. Its order numbers hold a
+        // microtime with a dot, which real order numbers never do.
+        Order::where('order_number', 'like', 'ORD-%.%')->delete();
 
-        // Keep some users but clear demo ones (those created in the last 2 years)
-        \Modules\User\Models\User::where('created_at', '>', now()->subYears(2))->delete();
+        User::where('email', 'like', 'user%@demo.com')->delete();
 
         // Clear demo products
-        \Modules\Product\Models\Product::where('sku', 'like', 'DEMO-%')->delete();
+        Product::where('sku', 'like', 'DEMO-%')->delete();
 
         $this->info('Existing demo data cleared.');
     }
