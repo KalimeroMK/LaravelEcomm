@@ -4,37 +4,19 @@ declare(strict_types=1);
 
 namespace App\Rules;
 
-use Hash;
-use Illuminate\Contracts\Validation\Rule;
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\Hash;
 
-class MatchOldPassword implements Rule
+class MatchOldPassword implements ValidationRule
 {
     /**
-     * Create a new rule instance.
-     *
-     * @return void
+     * Run the validation rule.
      */
-    public function __construct()
+    public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        //
-    }
-
-    /**
-     * Determine if the validation rule passes.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     */
-    public function passes($attribute, $value): bool
-    {
-        return Hash::check($value, auth()->user()->password);
-    }
-
-    /**
-     * Get the validation error message.
-     */
-    public function message(): string
-    {
-        return 'Current password must match with old password';
+        if (! Hash::check($value, auth()->user()->password)) {
+            $fail('Current password must match with old password');
+        }
     }
 }
