@@ -184,7 +184,7 @@
                             <div class="review-item mb-30 p-20 border-radius-3" style="background:#f9f9f9;">
                                 <div class="row">
                                     <div class="col-md-2 text-center">
-                                        <img src="{{ $review->user?->getFirstMediaUrl('photo') ?: asset('backend/img/avatar.png') }}" 
+                                        <img loading="lazy" src="{{ $review->user?->getFirstMediaUrl('photo') ?: asset('backend/img/avatar.png') }}" 
                                              alt="{{ $review->user['name'] }}" 
                                              class="img-circle" 
                                              style="width:80px;height:80px;">
@@ -223,7 +223,7 @@
                 <div class="product-item mb-30">
                     <div class="product-item-img">
                         <a href="{{ route('front.product-detail', $product->slug) }}">
-                            <img src="{{ $product->imageUrl }}" alt="{{ $product->title }}" class="img-responsive">
+                            <img loading="lazy" src="{{ $product->imageUrl }}" alt="{{ $product->title }}" class="img-responsive">
                         </a>
                         @if($product->discount)
                         <span class="badge badge-danger">-{{ $product->discount }}%</span>

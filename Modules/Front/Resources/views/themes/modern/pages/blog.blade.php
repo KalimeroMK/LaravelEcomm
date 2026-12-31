@@ -14,7 +14,7 @@
                         <div class="col-lg-6 col-md-12 col-12">
                             <div class="shop-single-blog">
                                 <a href="{{ route('front.blog-detail', $post->slug) }}">
-                                    <img src="{{ $post->image_preview_url }}" alt="{{ $post->title }}">
+                                    <img loading="lazy" src="{{ $post->image_preview_url }}" alt="{{ $post->title }}">
                                 </a>
                                 <div class="content">
                                     <p class="date">
@@ -70,7 +70,7 @@
                         @foreach(($recantPosts ?? $posts->take(3)) as $recent)
                             <div class="single-post">
                                 <div class="image">
-                                    <img src="{{ $recent->image_preview_url }}" alt="{{ $recent->title }}">
+                                    <img loading="lazy" src="{{ $recent->image_preview_url }}" alt="{{ $recent->title }}">
                                 </div>
                                 <div class="content">
                                     <h5><a href="{{ route('front.blog-detail', $recent->slug) }}">{{ $recent->title }}</a></h5>

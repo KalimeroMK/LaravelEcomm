@@ -483,7 +483,11 @@ class FrontController extends Controller
 
     public function pages(string $locale, string $slug, PageDetailAction $pageDetailAction): View
     {
-        return view(theme_view('pages.page'), $pageDetailAction($slug));
+        $data = $pageDetailAction($slug);
+
+        abort_if($data['page'] === null, 404);
+
+        return view(theme_view('pages.page'), $data);
     }
 
     /**

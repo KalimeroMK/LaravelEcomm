@@ -69,7 +69,7 @@ Route::group([
     Route::get('/bundle/{slug}', [FrontController::class, 'bundleDetail'])->name('front.bundle-detail');
     
     // Page Routes
-    Route::get('/pages/{slug}', [FrontController::class, 'page'])->name('front.page');
+    Route::get('/pages/{slug}', [FrontController::class, 'pages'])->name('front.page');
     Route::get('/page/{slug}', [FrontController::class, 'pages'])->name('front.pages'); // Alias
     
     // Banner Routes

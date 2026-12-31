@@ -33,7 +33,7 @@
                             @foreach($products as $product)
                                 <div class="single-post first">
                                     <div class="image">
-                                        <img src="{{$product->preview_image_url ?? $product->image_url}}" alt="{{$product->name}}">
+                                        <img loading="lazy" src="{{$product->preview_image_url ?? $product->image_url}}" alt="{{$product->name}}">
                                     </div>
                                     <div class="content">
                                         <h5>
@@ -102,9 +102,9 @@
                                     <div class="single-product">
                                         <div class="product-img">
                                             <a href="{{route('front.bundle-detail',$product->slug)}}">
-                                                <img class="default-img" src="{{$product->preview_image_url ?? $product->image_url}}"
+                                                <img loading="lazy" class="default-img" src="{{$product->preview_image_url ?? $product->image_url}}"
                                                      alt="{{$product->name}}">
-                                                <img class="hover-img" src="{{$product->preview_image_url ?? $product->image_url}}"
+                                                <img loading="lazy" class="hover-img" src="{{$product->preview_image_url ?? $product->image_url}}"
                                                      alt="{{$product->name}}">
                                             </a>
                                             <div class="button-head">
@@ -170,7 +170,7 @@
                                         <div class="quickview-slider-active">
 
                                             <div class="single-slider">
-                                                <img class="default-img" src="{{$product->preview_image_url ?? $product->image_url}}"
+                                                <img loading="lazy" class="default-img" src="{{$product->preview_image_url ?? $product->image_url}}"
                                                      alt="{{$product->name}}">
                                             </div>
                                         </div>

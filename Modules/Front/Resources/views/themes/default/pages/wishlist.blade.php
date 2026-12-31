@@ -42,7 +42,7 @@
                                     @php
                                         $photo=explode(',',$wishlist->product['photo']);
                                     @endphp
-                                    <td class="image" data-title="No"><img src="{{$photo[0]}}" alt="{{$photo[0]}}"></td>
+                                    <td class="image" data-title="No"><img loading="lazy" src="{{$photo[0]}}" alt="{{$photo[0]}}"></td>
                                     <td class="product-des" data-title="Description">
                                         <p class="product-name"><a
                                                     href="{{route('front.product-detail',$wishlist->product['slug'])

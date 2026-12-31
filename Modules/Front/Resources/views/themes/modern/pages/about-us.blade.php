@@ -22,7 +22,7 @@
             <div class="col-lg-6 col-12">
                 <div class="about-img"
                      style="background:#f6f7fb; border-radius:8px; display:flex; align-items:center; justify-content:center; min-height:320px; padding:40px;">
-                    <img src="{{ $settings->first()?->getFirstMediaUrl('settings') ?: asset(ltrim($settings->first()?->logo ?? 'frontend/img/logo.png', '/')) }}"
+                    <img loading="lazy" src="{{ $settings->first()?->getFirstMediaUrl('settings') ?: asset(ltrim($settings->first()?->logo ?? 'frontend/img/logo.png', '/')) }}"
                          alt="{{ $settings->first()?->site_name ?? 'logo' }}"
                          style="max-width:70%; max-height:240px; object-fit:contain;">
                 </div>

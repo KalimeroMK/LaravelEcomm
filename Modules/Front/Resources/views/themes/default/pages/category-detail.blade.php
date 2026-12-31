@@ -114,9 +114,9 @@ use Modules\Core\Helpers\Helper;
                                     <div class="product-img">
                                         <a href="{{ route('front.product-cat', $childCat->slug) }}">
                                             @if($childCat->photo)
-                                                <img class="default-img" src="{{ $childCat->photo }}" alt="{{ $childCat->title }}" style="height: 200px; object-fit: cover;">
+                                                <img loading="lazy" class="default-img" src="{{ $childCat->photo }}" alt="{{ $childCat->title }}" style="height: 200px; object-fit: cover;">
                                             @else
-                                                <img class="default-img" src="{{ asset('frontend/img/placeholder.jpg') }}" alt="{{ $childCat->title }}" style="height: 200px; object-fit: cover;">
+                                                <img loading="lazy" class="default-img" src="{{ asset('frontend/img/placeholder.jpg') }}" alt="{{ $childCat->title }}" style="height: 200px; object-fit: cover;">
                                             @endif
                                         </a>
                                     </div>
@@ -141,7 +141,7 @@ use Modules\Core\Helpers\Helper;
                                     <div class="row">
                                         <div class="col-lg-4 col-md-6 col-12">
                                             <div class="list-image overlay" style="position: relative;">
-                                                <img src="{{ $product->image_thumb_url ?? asset('frontend/img/placeholder.jpg') }}" alt="{{ $product->title }}">
+                                                <img loading="lazy" src="{{ $product->image_thumb_url ?? asset('frontend/img/placeholder.jpg') }}" alt="{{ $product->title }}">
                                                 <!-- Overlay Actions -->
                                                 <div class="image-actions" style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 10;">
                                                     <a href="{{ route('add-to-cart', $product->slug) }}" class="action-btn" style="width: 40px; height: 40px; background: #fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #333; text-decoration: none; box-shadow: 0 2px 5px rgba(0,0,0,0.2); margin-right: 10px;">

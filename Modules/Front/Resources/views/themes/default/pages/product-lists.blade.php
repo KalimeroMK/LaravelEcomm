@@ -86,7 +86,7 @@
                                     <!-- Single Post -->
                                     <div class="single-post first">
                                         <div class="image">
-                                            <img src="{{ $product->image_thumb_url }}" alt="{{$product->imageUrl}}">
+                                            <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{$product->imageUrl}}">
                                         </div>
                                         <div class="content">
                                             <h5>
@@ -191,8 +191,8 @@
                                                 <div class="single-product">
                                                     <div class="product-img">
                                                         <a href="{{route('front.product-detail',$product->slug)}}">
-                                                            <img class="default-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
-<img class="hover-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
+                                                            <img loading="lazy" class="default-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
+<img loading="lazy" class="hover-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
                                                         </a>
                                                         <div class="button-head">
                                                             <div class="product-action">
@@ -271,7 +271,7 @@
                                 <div class="product-gallery">
                                     <div class="quickview-slider-active">
                                         <div class="single-slider">
-    <img src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
+    <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
 </div>
                                     </div>
                                 </div>

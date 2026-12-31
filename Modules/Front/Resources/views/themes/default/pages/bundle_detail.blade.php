@@ -45,7 +45,7 @@
                                 <div class="flexslider-thumbnails">
                                     <ul class="slides">
                                         <li data-thumb="" rel="adjustX:10, adjustY:">
-                                            <img src="{{$bundle->image_url}}"
+                                            <img loading="lazy" src="{{$bundle->image_url}}"
                                                  alt="{{$bundle->name}}">
                                         </li>
                                     </ul>
@@ -72,7 +72,7 @@
                                                 <div class="col-md-6 mb-3">
                                                     <div class="bundle-product-item">
                                                         <a href="{{route('front.product-detail', $product->slug)}}">
-                                                            <img src="{{$product->imageUrl}}" alt="{{$product->title}}" class="img-fluid" style="max-width: 100px;">
+                                                            <img loading="lazy" src="{{$product->imageUrl}}" alt="{{$product->title}}" class="img-fluid" style="max-width: 100px;">
                                                             <h5>{{$product->title}}</h5>
                                                             <p class="price">{{ currency($product->price) }}</p>
                                                         </a>
@@ -124,7 +124,7 @@
                                                         <div class="col-md-4 mb-4">
                                                             <div class="product-item">
                                                                 <a href="{{route('front.product-detail', $product->slug)}}">
-                                                                    <img src="{{$product->imageUrl}}" alt="{{$product->title}}" class="img-fluid">
+                                                                    <img loading="lazy" src="{{$product->imageUrl}}" alt="{{$product->title}}" class="img-fluid">
                                                                     <h5>{{$product->title}}</h5>
                                                                     <p class="price">{{ currency($product->price) }}</p>
                                                                     @if($product->summary)
@@ -172,9 +172,9 @@
                                 <div class="single-product">
                                     <div class="product-img">
                                         <a href="{{route('front.product-detail',$data->slug)}}">
-                                            <img class="default-img" src="{{$data->imageUrl}}"
+                                            <img loading="lazy" class="default-img" src="{{$data->imageUrl}}"
                                                  alt="{{$data->imageUrl}}">
-                                            <img class="hover-img" src="{{$data->imageUrl}}" alt="{{$data->imageUrl}}">
+                                            <img loading="lazy" class="hover-img" src="{{$data->imageUrl}}" alt="{{$data->imageUrl}}">
                                             <span class="price-dec">{{$data->discount}} % Off</span>
                                             {{-- <span class="out-of-stock">Hot</span> --}}
                                         </a>

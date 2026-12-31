@@ -31,8 +31,8 @@
                                     <div class="single-product">
                                         <div class="product-img">
                                             <a href="{{ route('front.product-detail', $product->slug) }}">
-                                                <img class="default-img" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
-                                                <img class="hover-img" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
+                                                <img loading="lazy" class="default-img" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
+                                                <img loading="lazy" class="hover-img" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
                                                 @if($product->discount)
                                                     <span class="price-dec">{{ $product->discount }} % @lang('frontend.off')</span>
                                                 @endif

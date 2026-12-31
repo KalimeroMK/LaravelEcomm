@@ -28,6 +28,8 @@ use Modules\Product\Database\Factories\ProductFactory;
 use Modules\ProductStats\Models\ProductClick;
 use Modules\ProductStats\Models\ProductImpression;
 use Modules\Tag\Models\Tag;
+use Spatie\Feed\Feedable;
+use Spatie\Feed\FeedItem;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
@@ -85,7 +87,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  *
  * @mixin Eloquent
  */
-class Product extends Core implements HasMedia
+class Product extends Core implements Feedable, HasMedia
 {
     use Filterable;
     use HasFactory;
@@ -190,7 +192,25 @@ class Product extends Core implements HasMedia
 
     public static function getFeedItems(): \Illuminate\Support\Collection
     {
-        return self::orderBy('created_at', 'desc')->limit(20)->get();
+        return self::with('brand')
+            ->where('status', 'active')
+            ->where('type', '!=', self::TYPE_VARIANT)
+            ->orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
+    }
+
+    public function toFeedItem(): FeedItem
+    {
+        $link = route('front.product-detail', ['locale' => app()->getLocale(), 'slug' => $this->slug]);
+
+        return FeedItem::create()
+            ->id($link)
+            ->title((string) $this->title)
+            ->summary(strip_tags(html_entity_decode((string) $this->summary)))
+            ->updated($this->updated_at ?? $this->created_at ?? now())
+            ->link($link)
+            ->authorName((string) ($this->brand->title ?? config('app.name')));
     }
 
     public function getSizeAttribute(): ?string

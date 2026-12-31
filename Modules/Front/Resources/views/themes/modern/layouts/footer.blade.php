@@ -8,7 +8,7 @@
                     <!-- Single Widget -->
                     <div class="single-footer about">
                         <div class="logo">
-                            <a href="/"><img src="{{asset('backend/img/logo2.png')}}" alt="#"></a>
+                            <a href="/"><img loading="lazy" src="{{asset('backend/img/logo2.png')}}" alt="#"></a>
                         </div>
                         <p class="text">@foreach($settings as $data)
                                 {{$data->short_des}}
@@ -82,7 +82,7 @@
                     </div>
                     <div class="col-lg-6 col-12">
                         <div class="right">
-                            <img src="{{asset('backend/img/payments.png')}}" alt="#">
+                            <img loading="lazy" src="{{asset('backend/img/payments.png')}}" alt="#">
                         </div>
                     </div>
                 </div>

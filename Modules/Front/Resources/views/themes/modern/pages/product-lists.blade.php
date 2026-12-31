@@ -27,7 +27,7 @@
                             @foreach($sidebarRecent as $recent)
                                 <div class="single-post first">
                                     <div class="image">
-                                        <img src="{{ $recent->image_thumb_url }}" alt="{{ $recent->title }}">
+                                        <img loading="lazy" src="{{ $recent->image_thumb_url }}" alt="{{ $recent->title }}">
                                     </div>
                                     <div class="content">
                                         <h5><a href="{{ route('front.product-detail', $recent->slug) }}">{{ $recent->title }}</a></h5>
@@ -66,7 +66,7 @@
                     <div class="row product-list-item mb-20" data-product-id="{{ $product->id }}">
                         <div class="col-md-4">
                             <a href="{{ route('front.product-detail', $product->slug) }}">
-                                <img src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}" class="img-responsive" style="width:100%;">
+                                <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}" class="img-responsive" style="width:100%;">
                             </a>
                         </div>
                         <div class="col-md-8">

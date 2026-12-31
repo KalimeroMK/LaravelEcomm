@@ -17,9 +17,9 @@
                     <div class="category-img">
                         <a href="{{ route('front.category.detail', ['slug' => $category->slug]) }}">
                             @if($category->photo)
-                            <img src="{{ $category->photo }}" alt="{{ $category->title }}" style="width: 100%; height: 250px; object-fit: cover;">
+                            <img loading="lazy" src="{{ $category->photo }}" alt="{{ $category->title }}" style="width: 100%; height: 250px; object-fit: cover;">
                             @else
-                            <img src="{{ route('front.placeholder.image', ['type' => 'category', 'text' => $category->title, 'index' => $loop->index]) }}" alt="{{ $category->title }}" style="width: 100%; height: 250px; object-fit: cover;">
+                            <img loading="lazy" src="{{ route('front.placeholder.image', ['type' => 'category', 'text' => $category->title, 'index' => $loop->index]) }}" alt="{{ $category->title }}" style="width: 100%; height: 250px; object-fit: cover;">
                             @endif
                         </a>
                     </div>

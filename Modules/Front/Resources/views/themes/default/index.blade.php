@@ -39,7 +39,7 @@
             <div class="carousel-inner" role="listbox">
                 @foreach($banners as $key=>$banner)
                     <div class="carousel-item {{(($key==0)? 'active' : '')}}">
-                        <img class="first-slide" src="{{$banner->image_url}}" alt="First slide">
+                        <img class="first-slide" loading="{{ $key == 0 ? 'eager' : 'lazy' }}" src="{{$banner->image_url}}" alt="First slide">
                         <div class="carousel-caption d-none d-md-block text-left">
                             <h1 class="wow fadeInDown">{{$banner->title}}</h1>
                             <p>{!! html_entity_decode($banner->description) !!}</p>
@@ -68,7 +68,7 @@
                         @if($index >= 1 && $index <= 3 )
                             <div class="col-lg-4 col-md-6 col-12">
                                 <div class="single-banner">
-                                    <img src="{{ $featured_product->image_thumb_url }}"
+                                    <img loading="lazy" src="{{ $featured_product->image_thumb_url }}"
                                          alt="{{ $featured_product->imageUrl }}">
                                     <div class="content">
                                         <p> @foreach($featured_product->categories as $category)
@@ -105,9 +105,9 @@
                             <div class="single-product">
                                 <div class="product-img">
                                     <a href="{{route('front.product-detail',$product->slug)}}">
-                                        <img class="default-img" src="{{ $product->image_thumb_url }}"
+                                        <img loading="lazy" class="default-img" src="{{ $product->image_thumb_url }}"
                                              alt="{{$product->imageUrl}}">
-                                        <img class="hover-img" src="{{ $product->image_thumb_url }}"
+                                        <img loading="lazy" class="hover-img" src="{{ $product->image_thumb_url }}"
                                              alt="{{$product->imageUrl}}">
                                         {{-- <span class="out-of-stock">Hot</span> --}}
                                     </a>
@@ -162,7 +162,7 @@
                         <div class="row">
                             <div class="col-lg-6 col-12 padding-right">
                                 <div class="image">
-                                    <img src="{{ $featured_product->image_thumb_url }}" alt="{{$featured_product->imageUrl}}">
+                                    <img loading="lazy" src="{{ $featured_product->image_thumb_url }}" alt="{{$featured_product->imageUrl}}">
                                 </div>
                             </div>
                             <div class="col-lg-6 col-12 padding-left">
@@ -205,7 +205,7 @@
                                 <div class="col-lg-4 col-md-6 col-12">
                                     <!-- Start Single Blog  -->
                                     <div class="shop-single-blog">
-                                        <img src="{{$post->getImageUrlAttribute()}}" alt="{{$post->title}}">
+                                        <img loading="lazy" src="{{$post->getImageUrlAttribute()}}" alt="{{$post->title}}">
                                         <div class="content">
                                             <p class="date">{{$post->created_at->format('d M , Y. D')}}</p>
                                             <a href="{{route('front.blog-detail',$post->slug)}}"
@@ -287,7 +287,7 @@
                                             <div class="product-gallery">
                                                 <div class="quickview-slider-active">
                                                     <div class="single-slider">
-                                                        <img src="{{ $product->image_thumb_url }}" alt="{{$product->imageUrl}}">
+                                                        <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{$product->imageUrl}}">
                                                     </div>
                                                 </div>
                                             </div>
@@ -458,6 +458,8 @@
                                     columnWidth: '.isotope-item'
                                 }
                             });
+                            // Lazy images get their height only when they load.
+                            $(this).find('img').on('load', () => $(this).isotope('layout'));
                         });
                     });
 

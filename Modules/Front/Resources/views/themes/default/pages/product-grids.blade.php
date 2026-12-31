@@ -74,7 +74,7 @@
                                 @foreach(($recent_products ?? collect()) as $product)
                                     <div class="single-post first">
                                         <div class="image">
-                                            <img src="{{$product->imageThumbUrl}}" alt="{{$product->title}}">
+                                            <img loading="lazy" src="{{$product->imageThumbUrl}}" alt="{{$product->title}}">
                                         </div>
                                         <div class="content">
                                             <h5>
@@ -176,8 +176,8 @@
                                         <div class="single-product">
                                             <div class="product-img">
                                                 <a href="{{route('front.product-detail',$product->slug)}}">
-                                                    <img class="default-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
-<img class="hover-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
+                                                    <img loading="lazy" class="default-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
+<img loading="lazy" class="hover-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
                                                     @if($product->discount)
                                                         <span class="price-dec">{{$product->discount}} % @lang('frontend.off')</span>
                                                     @endif
@@ -256,7 +256,7 @@
                                         <div class="quickview-slider-active">
 
                                             <div class="single-slider">
-                                                <img class="default-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
+                                                <img loading="lazy" class="default-img" src="{{ $product->image_thumb_url }}" alt="{{$product->title}}">
                                             </div>
                                         </div>
                                     </div>

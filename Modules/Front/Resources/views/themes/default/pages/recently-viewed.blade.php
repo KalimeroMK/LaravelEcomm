@@ -36,9 +36,9 @@
                                         <div class="product-img">
                                             <a href="{{ route('front.product-detail', $product->slug) }}">
                                                 @if($product->getFirstMediaUrl('product', 'thumb'))
-                                                    <img class="default-img" src="{{ $product->getFirstMediaUrl('product', 'thumb') }}" alt="{{ $product->title }}">
+                                                    <img loading="lazy" class="default-img" src="{{ $product->getFirstMediaUrl('product', 'thumb') }}" alt="{{ $product->title }}">
                                                 @else
-                                                    <img class="default-img" src="{{ asset('frontend/img/no-image.png') }}" alt="{{ $product->title }}">
+                                                    <img loading="lazy" class="default-img" src="{{ asset('frontend/img/no-image.png') }}" alt="{{ $product->title }}">
                                                 @endif
                                             </a>
                                             <div class="button-head">

@@ -407,7 +407,7 @@
                                                                     @php
                                                                         $userPhoto = $data->user?->getFirstMediaUrl('photo') ?: asset('backend/img/avatar.png');
                                                                     @endphp
-                                                                    <img src="{{ $userPhoto }}"
+                                                                    <img loading="lazy" src="{{ $userPhoto }}"
                                                                          alt="{{ $data->user?->name }}">
                                                                 </div>
                                                                 <div class="rating-des">
@@ -472,8 +472,8 @@
                                 <div class="single-product">
                                     <div class="product-img">
                                         <a href="{{route('front.product-detail',$data->slug)}}">
-                                            <img class="default-img" src="{{$data->imageUrl}}" alt="{{$data->title}}">
-                                            <img class="hover-img" src="{{$data->imageUrl}}" alt="{{$data->title}}">
+                                            <img loading="lazy" class="default-img" src="{{$data->imageUrl}}" alt="{{$data->title}}">
+                                            <img loading="lazy" class="hover-img" src="{{$data->imageUrl}}" alt="{{$data->title}}">
                                             <span class="price-dec">{{$data->discount}} % Off</span>
                                             {{-- <span class="out-of-stock">Hot</span> --}}
                                         </a>

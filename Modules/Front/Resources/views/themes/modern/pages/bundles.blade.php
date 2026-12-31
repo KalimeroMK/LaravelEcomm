@@ -11,7 +11,7 @@
                 <div class="product-item">
                     <div class="product-item-img">
                         <a href="{{ route('front.bundle-detail', $bundle->slug) }}">
-                            <img src="{{ $bundle->imageUrl }}" alt="{{ $bundle->title }}" class="img-responsive">
+                            <img loading="lazy" src="{{ $bundle->imageUrl }}" alt="{{ $bundle->title }}" class="img-responsive">
                         </a>
                         @if($bundle->discount)
                         <span class="badge badge-danger">Save {{ $bundle->discount }}%</span>

@@ -21,7 +21,7 @@
         </h6>
         <div id="message-items">
             @foreach(Helper::messageList() as $message)
-                <a class="dropdown-item d-flex align-items-center" href="{{route('messages.show',$message->id)}}">
+                <a class="dropdown-item d-flex align-items-center" href="{{route('message.show',$message->id)}}">
                     <div class="dropdown-list-image mr-3">
                         @if($message->photo)
                             <img class="rounded-circle" src="{{$message->photo}}" alt="profile">

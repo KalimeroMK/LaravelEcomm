@@ -30,7 +30,7 @@
                             <div class="col-lg-6 col-md-6 col-12">
                                 <!-- Start Single Blog  -->
                                 <div class="shop-single-blog">
-                                    <img src="{{ $post->imageUrl }}" alt="{{ $post->title }}">
+                                    <img loading="lazy" src="{{ $post->imageUrl }}" alt="{{ $post->title }}">
                                     <div class="content">
                                         <p class="date">
                                             <i class="fa fa-calendar" aria-hidden="true"></i>
@@ -87,7 +87,7 @@
                                 <!-- Single Post -->
                                 <div class="single-post">
                                     <div class="image">
-                                        <img src="{{$post->imageUrl}}" alt="{{$post->title}}">
+                                        <img loading="lazy" src="{{$post->imageUrl}}" alt="{{$post->title}}">
                                     </div>
                                     <div class="content">
                                         <h5><a href="#">{{$post->title}}</a></h5>

@@ -23,7 +23,7 @@
                         @foreach(Helper::getAllProductFromWishlist() as $wishlist)
                         <tr>
                             @php $photo = explode(',', $wishlist->product['photo']); @endphp
-                            <td><img src="{{ $photo[0] }}" alt="{{ $wishlist->product['title'] }}" style="width:80px;"></td>
+                            <td><img loading="lazy" src="{{ $photo[0] }}" alt="{{ $wishlist->product['title'] }}" style="width:80px;"></td>
                             <td>
                                 <a href="{{ route('front.product-detail', $wishlist->product['slug']) }}">
                                     {{ $wishlist->product['title'] }}

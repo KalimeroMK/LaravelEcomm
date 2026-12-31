@@ -61,7 +61,7 @@
                                 @foreach(($recent_products ?? $products->take(3)) as $product)
                                     <div class="single-post first">
                                         <div class="image">
-                                            <img src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
+                                            <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
                                         </div>
                                         <div class="content">
                                             <h5><a href="{{ route('front.product-detail', $product->slug) }}">{{ $product->title }}</a></h5>
@@ -130,7 +130,7 @@
                                         <div class="product-item">
                                             <div class="product-item-img">
                                                 <a href="{{ route('front.product-detail', $product->slug) }}">
-                                                    <img src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}" class="img-responsive">
+                                                    <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}" class="img-responsive">
                                                 </a>
                                                 @if($product->discount)
                                                     <span class="badge badge-danger">-{{ $product->discount }}%</span>
@@ -190,7 +190,7 @@
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <img src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}" class="img-responsive">
+                                    <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}" class="img-responsive">
                                 </div>
                                 <div class="col-md-6">
                                     <h3>{{ $product->title }}</h3>

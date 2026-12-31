@@ -29,6 +29,11 @@ class SendAbandonedCartFirstEmailJob implements ShouldQueue
      */
     public int $backoff = 30;
 
+    /**
+     * The cart may be cleaned up or recovered before the job runs.
+     */
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(AbandonedCart $abandonedCart)
     {
         $this->abandonedCart = $abandonedCart;

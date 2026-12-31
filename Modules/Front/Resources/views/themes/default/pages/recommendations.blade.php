@@ -88,7 +88,7 @@
                     <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
                         <div class="relative">
                             @if($product->getFirstMediaUrl('product', 'thumb'))
-                                <img src="{{ $product->getFirstMediaUrl('product', 'thumb') }}" 
+                                <img loading="lazy" src="{{ $product->getFirstMediaUrl('product', 'thumb') }}" 
                                      alt="{{ $product->title }}"
                                      class="w-full h-48 object-cover">
                             @else
@@ -152,7 +152,7 @@
                         <div class="flex items-center space-x-4">
                             <div class="flex-shrink-0">
                                 @if($product->getFirstMediaUrl('product', 'thumb'))
-                                    <img src="{{ $product->getFirstMediaUrl('product', 'thumb') }}" 
+                                    <img loading="lazy" src="{{ $product->getFirstMediaUrl('product', 'thumb') }}" 
                                          alt="{{ $product->title }}"
                                          class="w-24 h-24 object-cover rounded-lg">
                                 @else

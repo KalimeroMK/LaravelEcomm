@@ -42,7 +42,7 @@
                         {{-- <div class="button">
                             <a href="https://www.youtube.com/watch?v=nh2aYrGMrIE" class="video video-popup mfp-iframe"><i class="fa fa-play"></i></a>
                         </div> --}}
-                        <img src="{{ $settings->first()?->getFirstMediaUrl('settings') ?: asset(ltrim($settings->first()?->logo ?? 'frontend/img/logo.png', '/')) }}"
+                        <img loading="lazy" src="{{ $settings->first()?->getFirstMediaUrl('settings') ?: asset(ltrim($settings->first()?->logo ?? 'frontend/img/logo.png', '/')) }}"
                              alt="logo">
                     </div>
                 </div>
@@ -69,7 +69,7 @@
                     <div class="single-team">
                         <!-- Image -->
                         <div class="image">
-                            <img src="{{ asset('backend/vendor/fontawesome-free/svgs/brands/steam.svg') }}" alt="#">
+                            <img loading="lazy" src="{{ asset('backend/vendor/fontawesome-free/svgs/brands/steam.svg') }}" alt="#">
                         </div>
                         <!-- End Image -->
                         <div class="info-head">
@@ -97,7 +97,7 @@
                     <div class="single-team">
                         <!-- Image -->
                         <div class="image">
-                            <img src="{{ asset('backend/vendor/fontawesome-free/svgs/brands/teamspeak.svg') }}" alt="#">
+                            <img loading="lazy" src="{{ asset('backend/vendor/fontawesome-free/svgs/brands/teamspeak.svg') }}" alt="#">
                         </div>
                         <!-- End Image -->
                         <div class="info-head">
@@ -125,7 +125,7 @@
                     <div class="single-team">
                         <!-- Image -->
                         <div class="image">
-                            <img src="{{ asset('backend/vendor/fontawesome-free/svgs/brands/steam-square.svg') }}"
+                            <img loading="lazy" src="{{ asset('backend/vendor/fontawesome-free/svgs/brands/steam-square.svg') }}"
                                  alt="#">
                         </div>
                         <!-- End Image -->
@@ -154,7 +154,7 @@
                     <div class="single-team">
                         <!-- Image -->
                         <div class="image">
-                            <img src="{{ asset('backend/vendor/fontawesome-free/svgs/brands/steam-symbol.svg') }}"
+                            <img loading="lazy" src="{{ asset('backend/vendor/fontawesome-free/svgs/brands/steam-symbol.svg') }}"
                                  alt="#">
                         </div>
                         <!-- End Image -->

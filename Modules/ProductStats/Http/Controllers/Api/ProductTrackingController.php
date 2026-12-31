@@ -40,7 +40,7 @@ class ProductTrackingController extends CoreController
     {
         $userId = auth()->check() ? auth()->id() : null;
         $ip = $request->ip();
-        $productId = $request->input('product_id');
+        $productId = $request->integer('product_id');
 
         $this->storeClickAction->execute($productId, $userId, $ip);
 

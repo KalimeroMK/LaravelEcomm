@@ -27,9 +27,9 @@
                             <div class="image-box style-2 mb-20 bordered light-gray-bg">
                                 <div class="overlay-container">
                                     @if($category->photo)
-                                        <img src="{{ $category->photo }}" alt="{{ $category->title }}" style="height: 200px; object-fit: cover; width: 100%;">
+                                        <img loading="lazy" src="{{ $category->photo }}" alt="{{ $category->title }}" style="height: 200px; object-fit: cover; width: 100%;">
                                     @else
-                                        <img src="{{ asset('frontend/themes/modern/images/category-placeholder.jpg') }}" alt="{{ $category->title }}" style="height: 200px; object-fit: cover; width: 100%;">
+                                        <img loading="lazy" src="{{ asset('frontend/themes/modern/images/category-placeholder.jpg') }}" alt="{{ $category->title }}" style="height: 200px; object-fit: cover; width: 100%;">
                                     @endif
                                     <div class="overlay-to-top">
                                         <p class="small margin-clear"><em>{{ Str::limit($category->summary, 60) }}</em></p>

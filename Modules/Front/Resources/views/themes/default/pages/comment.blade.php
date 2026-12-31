@@ -4,9 +4,9 @@
         <div class="comment-list">
             <div class="single-comment">
                 @if($comment->user_info['photo'])
-                    <img src="{{$comment->user_info['photo']}}" alt="#">
+                    <img loading="lazy" src="{{$comment->user_info['photo']}}" alt="#">
                 @else
-                    <img src="{{asset('backend/img/avatar.png')}}" alt="">
+                    <img loading="lazy" src="{{asset('backend/img/avatar.png')}}" alt="">
                 @endif
                 <div class="content">
                     {{-- {{$post}} --}}

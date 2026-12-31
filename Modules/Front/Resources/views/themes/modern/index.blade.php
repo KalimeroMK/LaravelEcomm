@@ -32,7 +32,7 @@
                 @if(isset($banners) && $banners->count() > 0)
                     @foreach($banners as $banner)
                         <div class="item {{ $loop->first ? 'active' : '' }}">
-                            <img src="{{ $banner->imageUrl }}" alt="{{ $banner->title }}" style="width:100%; height: 500px; object-fit: cover;">
+                            <img src="{{ $banner->imageUrl }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" alt="{{ $banner->title }}" style="width:100%; height: 500px; object-fit: cover;">
                             <div class="carousel-caption">
                                 <h2 class="title text-white" style="color: #fff; font-size: 48px; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">{{ $banner->title }}</h2>
                                 <div class="separator-2 light"></div>
@@ -101,7 +101,7 @@
                                     <div class="col-md-3 col-sm-6 masonry-grid-item">
                                         <div class="listing-item white-bg bordered mb-20">
                                             <div class="overlay-container">
-                                                <img src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
+                                                <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
                                                 <a class="overlay-link popup-img-single" href="{{ $product->imageUrl }}">
                                                     <i class="fa fa-search-plus"></i>
                                                 </a>
@@ -145,7 +145,7 @@
                                     <div class="col-md-3 col-sm-6 masonry-grid-item">
                                         <div class="listing-item white-bg bordered mb-20">
                                             <div class="overlay-container">
-                                                <img src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
+                                                <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
                                                 <a class="overlay-link popup-img-single" href="{{ $product->imageUrl }}">
                                                     <i class="fa fa-search-plus"></i>
                                                 </a>
@@ -189,7 +189,7 @@
                                     <div class="col-md-3 col-sm-6 masonry-grid-item">
                                         <div class="listing-item white-bg bordered mb-20">
                                             <div class="overlay-container">
-                                                <img src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
+                                                <img loading="lazy" src="{{ $product->image_thumb_url }}" alt="{{ $product->title }}">
                                                 <a class="overlay-link popup-img-single" href="{{ $product->imageUrl }}">
                                                     <i class="fa fa-search-plus"></i>
                                                 </a>
