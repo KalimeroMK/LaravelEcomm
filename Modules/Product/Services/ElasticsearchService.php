@@ -6,6 +6,7 @@ namespace Modules\Product\Services;
 
 use Elastic\Elasticsearch\ClientBuilder;
 use Elastic\Elasticsearch\ClientInterface;
+use Elastic\Elasticsearch\Response\Elasticsearch;
 use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -77,8 +78,8 @@ class ElasticsearchService
                 'special_price' => $product->special_price ? (float) $product->special_price : null,
                 'brand' => $product->brand?->title,
                 'categories' => $product->categories->pluck('id')->toArray(), // Use IDs for filtering
-                'category_names' => $product->categories->pluck('name')->toArray(), // Use names for display/search
-                'tags' => $product->tags->pluck('name')->toArray(),
+                'category_names' => $product->categories->pluck('title')->toArray(), // Titles, for the text search
+                'tags' => $product->tags->pluck('title')->toArray(),
                 'attributes' => $product->attributeValues->map(function ($attrValue) {
                     $attribute = $attrValue->attribute;
                     $valueColumn = $attribute->getValueColumnName();
@@ -123,10 +124,12 @@ class ElasticsearchService
                     ],
                 ],
                 // Default sort
-                'sort' => $filters['sort_by'] ?? [
-                    '_score' => ['order' => 'desc'],
-                    'created_at' => ['order' => 'desc'],
-                ],
+                'sort' => match ($filters['sort_by'] ?? null) {
+                    'price_asc' => [['price' => 'asc']],
+                    'price_desc' => [['price' => 'desc']],
+                    'newest', 'popular', 'created_at' => [['created_at' => 'desc']],
+                    default => [['_score' => 'desc'], ['created_at' => 'desc']],
+                },
                 'size' => 50,
             ],
         ];
@@ -134,11 +137,23 @@ class ElasticsearchService
         // 1. Full text search
         if (! empty($query)) {
             $searchParams['body']['query']['bool']['must'][] = [
-                'multi_match' => [
-                    'query' => $query,
-                    'fields' => ['title^3', 'summary^2', 'description', 'sku', 'brand', 'tags', 'category_names'],
-                    'type' => 'best_fields',
-                    'fuzziness' => 'AUTO',
+                'bool' => [
+                    'should' => [
+                        ['multi_match' => [
+                            'query' => $query,
+                            'fields' => ['title^3', 'summary^2', 'description', 'sku', 'brand', 'tags', 'category_names'],
+                            'type' => 'best_fields',
+                            'fuzziness' => 'AUTO',
+                        ]],
+                        // Unfinished words, as the SQL fallback finds them.
+                        ['multi_match' => [
+                            'query' => $query,
+                            'fields' => ['title^3', 'summary^2', 'description', 'brand', 'tags', 'category_names'],
+                            'type' => 'phrase_prefix',
+                        ]],
+                        ['prefix' => ['sku' => ['value' => $query, 'case_insensitive' => true]]],
+                    ],
+                    'minimum_should_match' => 1,
                 ],
             ];
         } else {
@@ -275,7 +290,7 @@ class ElasticsearchService
         ];
 
         try {
-            if (! $this->elasticsearch->indices()->exists(['index' => $this->index])) {
+            if (! $this->indexExists()) {
                 $this->elasticsearch->indices()->create($params);
             }
         } catch (Exception $e) {
@@ -307,7 +322,7 @@ class ElasticsearchService
     public function deleteIndex(): void
     {
         try {
-            if ($this->elasticsearch->indices()->exists(['index' => $this->index])) {
+            if ($this->indexExists()) {
                 $this->elasticsearch->indices()->delete(['index' => $this->index]);
             }
         } catch (Exception $e) {
@@ -400,5 +415,13 @@ class ElasticsearchService
         }
 
         return $productsQuery->limit(50)->get();
+    }
+
+    private function indexExists(): bool
+    {
+        $response = $this->elasticsearch->indices()->exists(['index' => $this->index]);
+
+        // The client returns a response object, which is truthy even on 404.
+        return $response instanceof Elasticsearch ? $response->asBool() : (bool) $response;
     }
 }

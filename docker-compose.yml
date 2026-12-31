@@ -164,7 +164,7 @@ services:
         soft: -1
         hard: -1
     volumes:
-      - elasticsearch_data:/usr/share/elasticsearch/data
+      - elasticsearch9_data:/usr/share/elasticsearch/data
     networks:
       - laravelapp
     ports:
@@ -198,7 +198,8 @@ volumes:
     driver: local
   redis_data:
     driver: local
-  elasticsearch_data:
+  # Elasticsearch 9 cannot open 8.16 data; products are rebuilt with product:index --fresh.
+  elasticsearch9_data:
     driver: local
   mailpit_data:
     driver: local

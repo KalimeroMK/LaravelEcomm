@@ -57,7 +57,7 @@ test('bundle detail page loads', function () {
     $response = $this->get(route('front.bundle-detail', $bundle->slug));
 
     $response->assertStatus(200);
-    $response->assertSee($bundle->name, false);
+    $response->assertSee($bundle->name);
 });
 
 test('bundle displays included products', function () {

@@ -40,10 +40,6 @@ services:
         condition: service_healthy
     environment:
       - SERVER_NAME=:80
-      - PHP_OPCACHE_ENABLE=1
-      - PHP_OPCACHE_MEMORY_CONSUMPTION=128
-      - PHP_OPCACHE_MAX_ACCELERATED_FILES=4000
-      - PHP_OPCACHE_REVALIDATE_FREQ=2
       - DB_HOST=db
       - DB_PORT=3306
       - REDIS_HOST=redis
@@ -66,6 +62,7 @@ services:
     command: php artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
     volumes:
       - ./:/var/www
+      - ./.docker/php/conf.d/performance.ini:/usr/local/etc/php/conf.d/performance.ini
     networks:
       - laravelapp
     healthcheck:
@@ -193,7 +190,7 @@ services:
         soft: -1
         hard: -1
     volumes:
-      - elasticsearch_data:/usr/share/elasticsearch/data
+      - elasticsearch9_data:/usr/share/elasticsearch/data
     networks:
       - laravelapp
     # Само интерно
@@ -231,5 +228,6 @@ volumes:
     driver: local
   redis_data:
     driver: local
-  elasticsearch_data:
+  # Elasticsearch 9 cannot open 8.16 data; products are rebuilt with product:index --fresh.
+  elasticsearch9_data:
     driver: local
