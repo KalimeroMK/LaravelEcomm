@@ -104,7 +104,7 @@
                                         <tr>
                                             <td>Payment Method</td>
                                             <td>
-                                                : {{ $order->payment_method == 'cod' ? 'Cash on Delivery' : 'Paypal' }}</td>
+                                                : {{ $order->payment_method == 'cod' ? 'Cash on Delivery' : ucfirst($order->payment_method) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Payment Status</td>

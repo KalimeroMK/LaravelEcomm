@@ -6,12 +6,18 @@ namespace Modules\Front\Actions;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Modules\Billing\Actions\Nano\CreateNanoPaymentAction;
+use Modules\Billing\Actions\Nano\QuoteNanoPaymentAction;
+use Modules\Billing\Models\NanoPayment;
 use Modules\Core\Helpers\Helper;
 use Modules\Coupon\Actions\ApplyCouponAction;
 use Modules\Order\Actions\StoreOrderAction;
 use Modules\Order\DTOs\OrderDTO;
 use Modules\Order\Http\Requests\Store as OrderStoreRequest;
+use Modules\Order\Models\Order;
 use Modules\Shipping\Repository\ShippingRepository;
+use Throwable;
 
 class ProcessCheckoutAction
 {
@@ -19,6 +25,8 @@ class ProcessCheckoutAction
         private readonly StoreOrderAction $storeOrderAction,
         private readonly ApplyCouponAction $applyCouponAction,
         private readonly ShippingRepository $shippingRepository,
+        private readonly QuoteNanoPaymentAction $quoteNanoPaymentAction,
+        private readonly CreateNanoPaymentAction $createNanoPaymentAction,
     ) {}
 
     public function execute(OrderStoreRequest $request): RedirectResponse
@@ -105,8 +113,27 @@ class ProcessCheckoutAction
             return redirect()->route('stripe', Auth::id());
         }
 
-        // COD — create order immediately
-        $order = $this->storeOrderAction->execute(OrderDTO::fromArray($orderData));
+        // Nano: price the order first, so a node or price outage leaves the cart as it was.
+        $nanoQuote = null;
+
+        if ($paymentMethod === 'nano') {
+            try {
+                $nanoQuote = $this->quoteNanoPaymentAction->execute((float) $totalAmount);
+            } catch (Throwable $e) {
+                report($e);
+
+                return redirect()->back()->with('error', __('Nano payments are not available right now. Please choose another payment method.'));
+            }
+        }
+
+        // COD and Nano: create the order immediately. A Nano order waits for its payment.
+        /** @var array{0: Order, 1: NanoPayment|null} $created */
+        $created = DB::transaction(function () use ($orderData, $nanoQuote): array {
+            $order = $this->storeOrderAction->execute(OrderDTO::fromArray($orderData));
+
+            return [$order, $nanoQuote ? $this->createNanoPaymentAction->execute($order, $nanoQuote) : null];
+        });
+        [$order, $nanoPayment] = $created;
 
         // One bulk update instead of a model-event-firing update per line,
         // then a single abandoned-cart conversion for the whole cart.
@@ -145,6 +172,13 @@ class ProcessCheckoutAction
         }
 
         $order->decrementStock();
+
+        if ($nanoPayment) {
+            session()->forget(['cart', 'coupon', 'pending_order']);
+
+            // The confirmation is sent once the payment is found.
+            return redirect()->route('nano.show', $nanoPayment);
+        }
 
         // Order confirmation to the customer (queued).
         $order->load('carts.product', 'user');

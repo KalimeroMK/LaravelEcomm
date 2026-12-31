@@ -444,6 +444,10 @@ $defaultAddress = $user?->defaultShippingAddress();
                                                 PayPal</label><br>
                                             <input name="payment_method" type="radio" value="stripe"> <label>
                                                 Stripe</label>
+                                            @if (\Modules\Billing\Models\NanoPayment::isConfigured())
+                                                <br><input name="payment_method" type="radio" value="nano"> <label>
+                                                    Nano (XNO)</label>
+                                            @endif
                                         </form-group>
 
                                     </div>

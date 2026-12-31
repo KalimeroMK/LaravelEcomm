@@ -16,6 +16,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Modules\Billing\Http\Controllers\BillingController;
 use Modules\Billing\Http\Controllers\InvoiceController;
+use Modules\Billing\Http\Controllers\NanoController;
 use Modules\Billing\Http\Controllers\PaymentController;
 use Modules\Billing\Http\Controllers\PaypalController;
 use Modules\Billing\Http\Controllers\StripeController;
@@ -35,6 +36,9 @@ Route::get('payment/success', [PaypalController::class, 'success'])->name('payme
 // Stripe
 Route::get('stripe/{id}', [StripeController::class, 'stripe'])->name('stripe');
 Route::post('stripe', [StripeController::class, 'stripePost'])->name('stripe.post');
+// Nano
+Route::get('nano/{payment}', [NanoController::class, 'show'])->name('nano.show');
+Route::get('nano/{payment}/status', [NanoController::class, 'status'])->middleware('throttle:60,1')->name('nano.status');
 
 // Billing History (User)
 Route::middleware(['auth'])->group(function () {

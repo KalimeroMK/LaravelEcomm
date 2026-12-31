@@ -179,6 +179,14 @@ $subtotal = Helper::totalCartPrice();
                                         <i class="fa fa-paypal pr-10"></i> PayPal
                                     </label>
                                 </div>
+                                @if (\Modules\Billing\Models\NanoPayment::isConfigured())
+                                    <div class="radio">
+                                        <label>
+                                            <input type="radio" name="payment_method" value="nano">
+                                            <i class="fa fa-bolt pr-10"></i> Nano (XNO)
+                                        </label>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </fieldset>

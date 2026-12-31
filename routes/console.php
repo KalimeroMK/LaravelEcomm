@@ -34,3 +34,9 @@ Schedule::command('cart:process-abandoned-emails')->hourly();
 Schedule::call(fn () => app(\Modules\Cart\Services\AbandonedCartService::class)->cleanupOldAbandonedCarts())
     ->dailyAt('03:15')
     ->name('abandoned-carts-cleanup');
+
+// Confirm Nano payments, also when the customer closed the payment page.
+Schedule::command('nano:check-payments')->everyMinute()->withoutOverlapping(10);
+
+// Payments that arrived after their order was cancelled.
+Schedule::command('nano:check-payments --late')->hourly()->withoutOverlapping(30);

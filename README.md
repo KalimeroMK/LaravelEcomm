@@ -193,6 +193,7 @@ php artisan serve
 - **Payment Gateways**:
   - **Stripe**: Credit card payments (tested with Stripe Elements)
   - **PayPal**: Express checkout, sandbox support
+  - **Nano (XNO)**: Paid straight to the shop's account, confirmed by reading a Nano node (`NANO_ACCOUNT`, `NANO_RPC_URL`); needs the scheduler
   - **Cash on Delivery (COD)**: Pay on delivery option
 - **Secure Checkout**: SSL support, PCI compliance helpers
 - **Multi-Step Checkout**: Shipping, payment, review steps
@@ -615,7 +616,7 @@ docker exec e_comm_app php artisan migrate
 
 # Background services (started automatically with docker-compose up):
 # - e_comm_queue      php artisan queue:work redis   (emails, media, jobs)
-# - e_comm_scheduler  php artisan schedule:work      (abandoned-cart emails, cleanups)
+# - e_comm_scheduler  php artisan schedule:work      (abandoned-cart emails, cleanups, Nano payments)
 ```
 
 #### Email Configuration
@@ -633,6 +634,29 @@ MAIL_ENCRYPTION=tls
 # container (hourly). To trigger a run manually:
 php artisan cart:process-abandoned-emails
 ```
+
+#### Nano (XNO) Payments
+
+```bash
+# Configure in .env (Nano is hidden at checkout until the first two are set)
+NANO_ACCOUNT=nano_...        # the shop's own account
+NANO_RPC_URL=https://...     # JSON-RPC URL of a Nano node, only read from
+NANO_CURRENCY=USD            # currency of the order totals, must be quoted by CoinGecko
+NANO_QUOTE_MINUTES=30        # how long the quoted price is valid
+
+# Create the nano_payments table and allow the payment method
+php artisan migrate
+
+# Both run automatically via the scheduler container
+php artisan nano:check-payments         # every minute: confirm payments, cancel unpaid orders
+php artisan nano:check-payments --late  # hourly: payments for cancelled orders, up to 7 days
+```
+
+- Every order asks for its own amount (up to 0.009999 XNO is added), because a Nano
+  payment carries no order number. Other amounts are not matched and need a manual check.
+- An unpaid order is cancelled and its stock restored 10 minutes after the quote expires.
+- A payment for a cancelled order marks it paid but does not reopen it: reopen it or send the money back.
+- Refunds are manual.
 
 #### Elasticsearch Setup
 
