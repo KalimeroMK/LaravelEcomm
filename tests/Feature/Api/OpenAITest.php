@@ -24,6 +24,7 @@ class OpenAITest extends TestCase
         parent::setUp();
 
         $this->user = User::factory()->create();
+        $this->user->assignRole(\Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin']));
         $this->token = $this->user->createToken('test-token')->plainTextToken;
     }
 

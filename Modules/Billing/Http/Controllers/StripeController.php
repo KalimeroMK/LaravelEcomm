@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Modules\Billing\Actions\Stripe\CreateStripeChargeAction;
 use Modules\Billing\DTOs\StripeDTO;
 use Modules\Core\Helpers\Helper;
-use Modules\Core\Helpers\Payment;
 use Modules\Core\Http\Controllers\CoreController;
 use Modules\Order\Actions\StoreOrderAction;
 use Modules\Order\DTOs\OrderDTO;
@@ -24,12 +23,9 @@ class StripeController extends CoreController
 {
     private CreateStripeChargeAction $createAction;
 
-    private Payment $payment;
-
-    public function __construct(CreateStripeChargeAction $createAction, Payment $payment)
+    public function __construct(CreateStripeChargeAction $createAction)
     {
         $this->createAction = $createAction;
-        $this->payment = $payment;
     }
 
     /**
@@ -49,22 +45,27 @@ class StripeController extends CoreController
         }
         
         try {
+            // Get cart items before clearing
+            $userId = $pendingOrder['user_id'] ?? '';
+            $cartItems = Helper::getAllProductFromCart($userId);
+
+            if ($cartItems->isEmpty()) {
+                return redirect()->route('front.cart')->with('error', 'Your cart is empty.');
+            }
+
+            // The buyer agreed to the total of the original cart.
+            if (abs((float) $cartItems->sum('amount') - (float) $pendingOrder['sub_total']) >= 0.01) {
+                return redirect()->route('front.checkout')->with('error', 'Your cart has changed. Please check out again.');
+            }
+
             // Process Stripe payment
             $dto = new StripeDTO(
-                amount: $this->payment->calculate($request),
+                amount: (float) $pendingOrder['total_amount'],
                 currency: 'usd',
                 source: $request->stripeToken,
                 description: 'Order from ' . ($pendingOrder['email'] ?? 'Guest')
             );
             $paymentResult = $this->createAction->execute($dto);
-            
-            // Get cart items before clearing
-            $userId = $pendingOrder['user_id'] ?? '';
-            $cartItems = Helper::getAllProductFromCart($userId);
-            
-            if ($cartItems->isEmpty()) {
-                return redirect()->route('front.cart')->with('error', 'Your cart is empty.');
-            }
             
             // Update order data with Stripe payment info. The CHARGE id is
             // stored (not the one-time card token) so refunds can reference it.

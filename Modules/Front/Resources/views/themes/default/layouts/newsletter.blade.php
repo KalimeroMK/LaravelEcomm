@@ -10,6 +10,7 @@
                         <p> Subscribe to our newsletter and get <span>10%</span> off your first purchase</p>
                         <form action="{{route('subscribe')}}" method="post" class="newsletter-inner">
                             @csrf
+<x-honeypot />
                             <input name="email" placeholder="Your email address" required="" type="email">
                             <button class="btn" type="submit">Subscribe</button>
                         </form>

@@ -20,6 +20,8 @@ class Store extends CoreRequest
             'slug' => 'string|required|exists:products,slug',
             'quantity' => [
                 'required',
+                'integer',
+                'min:1',
                 new ProductStockRule,
             ],
 

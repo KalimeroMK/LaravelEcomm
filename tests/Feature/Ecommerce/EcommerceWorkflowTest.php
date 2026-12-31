@@ -138,9 +138,7 @@ class EcommerceWorkflowTest extends TestCase
             'quantity' => 15, // More than available stock (10)
         ]);
 
-        // Note: Stock validation is not currently implemented
-        // The test documents the expected business rule for future implementation
-        $response->assertStatus(200);
+        $response->assertStatus(422);
     }
 
     #[Test]

@@ -38,6 +38,7 @@
                             <form class="form-contact form contact_form" method="post"
                                   action="{{route('front.store-message')}}" id="contactForm" novalidate="novalidate">
                                 @csrf
+<x-honeypot />
                                 <div class="row">
                                     <div class="col-lg-6 col-12">
                                         <div class="form-group">

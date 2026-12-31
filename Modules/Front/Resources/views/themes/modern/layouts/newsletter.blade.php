@@ -9,6 +9,7 @@
                     <form action="{{ route('subscribe') }}" method="post" class="form-inline"
                           style="display:flex; justify-content:center; align-items:stretch; gap:10px; flex-wrap:wrap;">
                         @csrf
+<x-honeypot />
                         <input type="email" name="email" class="form-control" placeholder="Enter your email address" required
                                style="min-width:280px; height:48px; padding:0 16px; border:1px solid #ddd; border-radius:4px;">
                         <button type="submit" class="btn" style="height:48px;">Subscribe <i class="fa fa-envelope-o"></i></button>

@@ -20,7 +20,7 @@ Route::prefix('system')->name('api.system.')->group(function () {
 });
 
 Route::prefix('api/v1')
-    ->middleware(['api', 'auth:sanctum'])
+    ->middleware(['api', 'auth:sanctum', 'role:admin|super-admin'])
     ->group(function () {
         Route::prefix('translations')->group(function () {
             Route::get('model', [TranslationController::class, 'getModelTranslations'])->name('api.translations.model');

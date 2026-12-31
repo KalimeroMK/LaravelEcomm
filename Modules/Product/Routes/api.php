@@ -33,7 +33,9 @@ Route::apiResource('products', ProductController::class)->names([
 // Product Media Routes
 Route::prefix('products')->group(function (): void {
     Route::delete('{modelId}/media/{mediaId}', [ProductController::class, 'deleteMedia'])->name('api.products.delete-media');
-    Route::post('generate-description', [ProductController::class, 'generateDescription'])->name('api.products.generate-description');
+    Route::post('generate-description', [ProductController::class, 'generateDescription'])
+        ->middleware(['auth:sanctum', 'role_or_permission:admin|super-admin|product-create'])
+        ->name('api.products.generate-description');
 });
 
 // Product Review Routes

@@ -15,6 +15,7 @@
                 
                 <form method="POST" action="{{ route('front.store-message') }}" class="form">
                     @csrf
+<x-honeypot />
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">

@@ -124,6 +124,8 @@ class OrderController extends CoreController
 
     public function incomeChart(): array
     {
+        $this->authorize('viewIncome', Order::class);
+
         return $this->getIncomeChartAction->execute();
     }
 

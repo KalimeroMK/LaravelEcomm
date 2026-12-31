@@ -129,6 +129,8 @@ class PostController extends CoreController
      */
     public function export()
     {
+        $this->authorize('viewAny', Post::class);
+
         return Excel::download(new PostExport($this->postRepository), 'Products.xlsx');
     }
 

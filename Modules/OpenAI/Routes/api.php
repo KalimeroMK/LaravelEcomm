@@ -16,7 +16,8 @@ use Modules\OpenAI\Http\Controllers\Api\OpenAIController;
     |
 */
 
-Route::middleware(['auth:sanctum'])->prefix('openai')->name('api.openai.')->group(function (): void {
+// Every call is billed, so customers are kept out.
+Route::middleware(['auth:sanctum', 'role_or_permission:admin|super-admin|product-create'])->prefix('openai')->name('api.openai.')->group(function (): void {
     Route::post('generate-text', [OpenAIController::class, 'generateText'])->name('generate-text');
     Route::post('chat-completion', [OpenAIController::class, 'chatCompletion'])->name('chat-completion');
     Route::post('text-completion', [OpenAIController::class, 'textCompletion'])->name('text-completion');

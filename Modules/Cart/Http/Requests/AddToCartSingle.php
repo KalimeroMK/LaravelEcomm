@@ -21,6 +21,8 @@ class AddToCartSingle extends CoreRequest
             'slug' => 'required|exists:products',  // Single rule string
             'quantity' => [
                 'required',              // Single rule string within an array
+                'integer',
+                'min:1',
                 new ProductStockRule,  // Custom validation rule object
             ],
         ];

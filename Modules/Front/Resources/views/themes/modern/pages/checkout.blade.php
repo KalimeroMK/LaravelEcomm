@@ -71,8 +71,21 @@ $subtotal = Helper::totalCartPrice();
                                 <td class="amount">-{{ currency(session('coupon.value')) }}</td>
                             </tr>
                             @endif
+                            @if(Helper::cartRequiresShipping() && Helper::shipping()->isNotEmpty())
                             <tr>
-                                <td class="total-quantity" colspan="3">Total</td>
+                                <td class="total-quantity" colspan="3"><label for="shipping">Shipping</label></td>
+                                <td class="amount">
+                                    <select id="shipping" name="shipping" class="form-control" required>
+                                        <option value="">Choose shipping</option>
+                                        @foreach(Helper::shipping() as $shipping)
+                                            <option value="{{ $shipping->id }}" @selected(old('shipping') == $shipping->id)>{{ $shipping->type }}: {{ currency($shipping->price) }}</option>
+                                        @endforeach
+                                    </select>
+                                </td>
+                            </tr>
+                            @endif
+                            <tr>
+                                <td class="total-quantity" colspan="3">Total before shipping</td>
                                 <td class="total-amount">{{ currency($subtotal - (session('coupon.value') ?? 0)) }}</td>
                             </tr>
                         </tbody>

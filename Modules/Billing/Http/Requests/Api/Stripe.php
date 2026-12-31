@@ -4,31 +4,26 @@ declare(strict_types=1);
 
 namespace Modules\Billing\Http\Requests\Api;
 
-use Modules\Billing\Rules\CartExistRule;
-use Modules\Core\Http\Requests\Api\CoreRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
+use Modules\Core\Http\Requests\CoreRequest;
 
 class Stripe extends CoreRequest
 {
     /**
-     * Get the validation rules that apply to the request.
+     * The amount and currency are never read from the request.
      *
-     * @return array<string, string|CartExistRule>
+     * @return array<string, array<int, string|Exists>>
      */
     public function rules(): array
     {
         return [
-            'first_name' => 'string|required',
-            'last_name' => 'string|required',
-            'address1' => 'string|required',
-            'address2' => 'string|nullable',
-            'coupon' => 'nullable|numeric',
-            'phone' => 'numeric|required',
-            'post_code' => 'string|nullable',
-            'email' => 'string|required',
-            'shipping' => 'string|nullable',
-            'payment_method' => 'string|nullable',
-            'status' => 'string|nullable',
-            'cart' => new CartExistRule,  // Assign a key to the custom rule for clarity
+            'order_id' => [
+                'required',
+                'integer',
+                Rule::exists('orders', 'id')->where('user_id', $this->user()?->id),
+            ],
+            'stripeToken' => ['required', 'string'],
         ];
     }
 }

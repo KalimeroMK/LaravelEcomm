@@ -9,7 +9,6 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Modules\Google2fa\Actions\Disable2FAAction;
@@ -19,6 +18,7 @@ use Modules\Google2fa\Actions\GenerateRecoveryCodesAction;
 use Modules\Google2fa\Actions\Get2FAQRCodeAction;
 use Modules\Google2fa\Actions\Verify2FAAction;
 use Modules\Google2fa\Actions\VerifyRecoveryCodeAction;
+use Modules\Google2fa\Http\Middleware\Google2faMiddleware;
 use PragmaRX\Google2FA\Exceptions\IncompatibleWithGoogleAuthenticatorException;
 use PragmaRX\Google2FA\Exceptions\InvalidCharactersException;
 use PragmaRX\Google2FA\Exceptions\SecretKeyTooShortException;
@@ -42,15 +42,16 @@ class Google2faController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->loginSecurity()->exists()) {
+        $secret_key = null;
+        $google2fa_url = null;
+
+        if ($user->loginSecurity?->google2fa_secret) {
             $qrData = $this->get2FAQRCodeAction->execute($user->loginSecurity, $user->email);
             $secret_key = $qrData['secret_key'];
             $google2fa_url = $qrData['qr_code'];
-
-            return view('google2fa::2fa_settings', compact('user', 'secret_key', 'google2fa_url'));
         }
 
-        return redirect()->route('user-profile')->with('error', 'Pls enable 2FA');
+        return view('google2fa::2fa_settings', compact('user', 'secret_key', 'google2fa_url'));
     }
 
     /**
@@ -81,10 +82,19 @@ class Google2faController extends Controller
      */
     public function enable2fa(Request $request)
     {
+        $request->validate(['secret' => 'required|string']);
+
         $user = Auth::user();
+
+        if (! $user->loginSecurity?->google2fa_secret) {
+            return redirect()->route('admin.2fa')->with('error', 'Please generate a secret key first.');
+        }
+
         $enabled = $this->enable2FAAction->execute($user->loginSecurity, $request->input('secret'));
 
         if ($enabled) {
+            session([Google2faMiddleware::SESSION_KEY => $user->id]);
+
             return redirect()->route('admin.2fa')->with('success', '2FA is enabled successfully.');
         }
 
@@ -96,8 +106,10 @@ class Google2faController extends Controller
      *
      * @return RedirectResponse
      */
-    public function disable2fa()
+    public function disable2fa(Request $request)
     {
+        $request->validate(['current-password' => 'required|current_password']);
+
         $user = Auth::user();
         $this->disable2FAAction->execute($user);
 
@@ -105,11 +117,23 @@ class Google2faController extends Controller
     }
 
     /**
-     * @return Application|RedirectResponse|Redirector
+     * Check the one-time password during login
      */
-    public function verify2fa(): Redirector|RedirectResponse
+    public function verify2fa(Request $request): RedirectResponse
     {
-        return redirect(URL()->previous());
+        $request->validate(['one_time_password' => 'required|string']);
+
+        $user = Auth::user();
+        $loginSecurity = $user->loginSecurity;
+
+        if (! $loginSecurity?->google2fa_enable
+            || ! $this->verify2FAAction->execute($loginSecurity, $request->input('one_time_password'))) {
+            return back()->withErrors(['one_time_password' => 'Invalid verification code.']);
+        }
+
+        session([Google2faMiddleware::SESSION_KEY => $user->id]);
+
+        return redirect()->intended('/');
     }
 
     /**
@@ -166,7 +190,7 @@ class Google2faController extends Controller
 
         if ($this->verifyRecoveryCodeAction->execute($loginSecurity, $code)) {
             // Mark 2FA as verified for this session
-            session(['2fa_verified' => true]);
+            session([Google2faMiddleware::SESSION_KEY => $user->id]);
 
             return redirect()->intended('/')->with('success', 'Recovery code verified successfully.');
         }

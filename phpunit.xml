@@ -43,6 +43,7 @@
              developer's own .env decides what the theme tests see. -->
         <env name="FRONT_ACTIVE_TEMPLATE" value=""/>
         <env name="ACTIVE_TEMPLATE" value=""/>
+               <env name="HONEYPOT_ENABLED" value="false"/>
                <env name="MAIL_MAILER" value="array"/>
                <!-- Notifications need a From header even on the array transport -->
                <env name="MAIL_FROM_ADDRESS" value="test@example.com"/>

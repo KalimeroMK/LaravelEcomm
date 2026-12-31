@@ -52,7 +52,7 @@ test('user can disable 2FA', function () {
     $this->user->update(['google2fa_secret' => 'TEST_SECRET']);
 
     $response = $this->actingAs($this->user)
-        ->get(route('admin.google-disable2fa'));
+        ->post(route('admin.google-disable2fa'), ['current-password' => 'password']);
 
     // May get 302 (redirect), 403 if AdminMiddleware blocks, or 200 if successful
     expect($response->status())->toBeIn([200, 302, 403]);
@@ -100,6 +100,7 @@ test('user can view 2FA recovery codes', function () {
     ]);
 
     $response = $this->actingAs($this->user)
+        ->withSession(['2fa_verified' => $this->user->id])
         ->get(route('admin.2fa.recovery-codes'));
 
     $response->assertStatus(200);
@@ -114,6 +115,7 @@ test('user can generate new recovery codes', function () {
     ]);
 
     $response = $this->actingAs($this->user)
+        ->withSession(['2fa_verified' => $this->user->id])
         ->post(route('admin.2fa.recovery-codes.regenerate'));
 
     $response->assertRedirect();
@@ -135,7 +137,7 @@ test('user can use recovery code for login', function () {
         ]);
 
     $response->assertRedirect();
-    expect(session('2fa_verified'))->toBeTrue();
+    expect(session('2fa_verified'))->toBe($this->user->id);
 });
 
 test('used recovery code cannot be reused', function () {

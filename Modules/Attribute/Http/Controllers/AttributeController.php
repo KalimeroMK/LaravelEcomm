@@ -26,7 +26,7 @@ class AttributeController extends CoreController
         private readonly UpdateAttributeAction $updateAction,
         private readonly DeleteAttributeAction $deleteAction
     ) {
-        // Policy checks temporarily disabled
+        $this->authorizeResource(Attribute::class, 'attribute');
     }
 
     public function index(): Renderable
@@ -38,8 +38,6 @@ class AttributeController extends CoreController
 
     public function create(): Renderable
     {
-        $this->authorize('create', Attribute::class);
-
         return view('attribute::create', [
             'attribute' => new Attribute,
         ]);

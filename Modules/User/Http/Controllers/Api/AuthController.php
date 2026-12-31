@@ -32,7 +32,21 @@ class AuthController extends CoreController
 
     public function login(Request $request): JsonResponse
     {
-        $result = $this->loginAction->execute($request->email, $request->password);
+        $credentials = $request->validate([
+            'email' => ['required', 'string'],
+            'password' => ['required', 'string'],
+            'one_time_password' => ['nullable', 'string'],
+        ]);
+
+        $result = $this->loginAction->execute(
+            $credentials['email'],
+            $credentials['password'],
+            $credentials['one_time_password'] ?? null
+        );
+
+        if (isset($result['two_factor_required'])) {
+            return $this->sendError('Two factor authentication required.', ['error' => 'two_factor_required'], Response::HTTP_UNAUTHORIZED);
+        }
 
         if ($result) {
             return $this->sendResponse($result, 'User signed in');

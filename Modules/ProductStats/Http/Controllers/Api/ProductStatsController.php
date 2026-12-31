@@ -16,7 +16,7 @@ class ProductStatsController extends CoreController
         private readonly GetAllProductStatsAction $getAllAction,
         private readonly GetProductDetailStatsAction $getDetailAction
     ) {
-        $this->middleware('auth:sanctum');
+        $this->middleware(['auth:sanctum', 'role_or_permission:admin|super-admin|product-stats-list']);
     }
 
     /**

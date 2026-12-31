@@ -14,6 +14,7 @@ use Modules\Google2fa\Actions\GenerateRecoveryCodesAction;
 use Modules\Google2fa\Actions\Get2FAQRCodeAction;
 use Modules\Google2fa\Actions\Verify2FAAction;
 use Modules\Google2fa\Actions\VerifyRecoveryCodeAction;
+use Modules\Google2fa\Http\Middleware\Google2faMiddleware;
 use PragmaRX\Google2FA\Exceptions\IncompatibleWithGoogleAuthenticatorException;
 use PragmaRX\Google2FA\Exceptions\InvalidCharactersException;
 use PragmaRX\Google2FA\Exceptions\SecretKeyTooShortException;
@@ -169,7 +170,7 @@ class Google2faController extends CoreController
         }
 
         // Mark 2FA as verified for this session
-        session(['2fa_verified' => true]);
+        session([Google2faMiddleware::SESSION_KEY => $user->id]);
 
         return $this
             ->setMessage('2FA verified successfully.')
@@ -243,7 +244,7 @@ class Google2faController extends CoreController
 
         if ($this->verifyRecoveryCodeAction->execute($loginSecurity, $code)) {
             // Mark 2FA as verified for this session
-            session(['2fa_verified' => true]);
+            session([Google2faMiddleware::SESSION_KEY => $user->id]);
 
             return $this
                 ->setMessage('Recovery code verified successfully.')

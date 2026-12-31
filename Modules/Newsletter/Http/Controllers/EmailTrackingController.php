@@ -42,16 +42,22 @@ class EmailTrackingController extends Controller
     public function trackClick(Request $request): \Illuminate\Http\RedirectResponse
     {
         $analyticsId = $request->get('id');
-        $url = $request->get('url');
+        $url = $request->string('url')->toString();
 
-        if ($analyticsId && $url) {
+        // Only our own pages: an open redirect lends the shop's name to phishing.
+        if (parse_url($url, PHP_URL_HOST) !== $request->getHost()
+            || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
+            return redirect('/');
+        }
+
+        if ($analyticsId) {
             $analytics = EmailAnalytics::find($analyticsId);
             if ($analytics) {
                 $analytics->markAsClicked($url);
             }
         }
 
-        return redirect($url ?? '/');
+        return redirect($url);
     }
 
     /**

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\User\Http\Controllers\Api\AuthController;
 use Modules\User\Http\Controllers\MagicLoginController;
 use Spatie\Feed\Http\FeedController;
+use Spatie\Honeypot\ProtectAgainstSpam;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,7 +50,7 @@ Auth::routes();
 // is a spam relay; the token consumer is limited too so the 50-char token
 // cannot be brute-forced.
 Route::post('/magic/send', [MagicLoginController::class, 'sendToken'])
-    ->middleware('throttle:auth-email')
+    ->middleware(['throttle:auth-email', ProtectAgainstSpam::class])
     ->name('magic.send');
 Route::get('/magic/login/{token}', [MagicLoginController::class, 'login'])
     ->middleware('throttle:auth')

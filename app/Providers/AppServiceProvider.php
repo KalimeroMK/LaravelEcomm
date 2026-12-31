@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\RateLimiter;
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         // This ensures all pagination in admin panel uses the custom view
         LengthAwarePaginator::defaultView('pagination::admin-bootstrap-5');
 
+        $this->configureTrustedProxies();
         $this->configureRateLimiting();
 
         // Default {locale} for URL generation. Previously set in routes/web.php,
@@ -58,11 +60,34 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip()));
 
+        // Public forms anyone can post to without an account.
+        RateLimiter::for('public-form', fn (Request $request) => [
+            Limit::perMinute(5)->by('minute:'.$request->ip()),
+            Limit::perHour(30)->by('hour:'.$request->ip()),
+        ]);
+
         // Endpoints that send mail to an address supplied in the request.
         // Without a limit these are a spam relay and a cost problem.
         RateLimiter::for('auth-email', fn (Request $request) => [
-            Limit::perMinute(3)->by($request->ip()),
-            Limit::perHour(10)->by($request->ip()),
+            Limit::perMinute(3)->by('minute:'.$request->ip()),
+            Limit::perHour(10)->by('hour:'.$request->ip()),
         ]);
+    }
+
+    /**
+     * Behind a proxy every visitor would share its address, and with it one
+     * rate limit. X-Forwarded-Host stays untrusted: a visitor can send it, and
+     * it would end up in password reset links.
+     */
+    private function configureTrustedProxies(): void
+    {
+        $proxies = config('app.trusted_proxies');
+
+        if (is_string($proxies) && $proxies !== '') {
+            // '*' would trust the whole X-Forwarded-For chain, forged part included.
+            TrustProxies::at($proxies === '*' ? 'REMOTE_ADDR' : $proxies);
+        }
+
+        TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
     }
 }

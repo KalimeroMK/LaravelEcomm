@@ -16,6 +16,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Modules\Post\Http\Controllers\PostCommentController;
 use Modules\Post\Http\Controllers\PostController;
+use Spatie\Honeypot\ProtectAgainstSpam;
 
 Route::prefix('admin')->middleware(['auth'])->group(function (): void {
     Route::resource('posts', PostController::class)->except('show');
@@ -29,4 +30,6 @@ Route::prefix('admin')->middleware(['auth'])->group(function (): void {
     Route::post('ckeditor/upload', [PostController::class, 'upload'])->name('ckeditor.image-upload');
     Route::resource('comments', PostCommentController::class)->except('create');
 });
-Route::post('comments/{slug}', [PostCommentController::class, 'store'])->name('post-comment.store');
+Route::post('comments/{slug}', [PostCommentController::class, 'store'])
+    ->middleware(['throttle:public-form', ProtectAgainstSpam::class])
+    ->name('post-comment.store');

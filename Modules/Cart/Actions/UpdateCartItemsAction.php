@@ -20,10 +20,16 @@ readonly class UpdateCartItemsAction
     {
         if ($request->has('quantity') && $request->has('qty_id')) {
             foreach ($request->input('quantity') as $k => $qty) {
-                $id = $request->input('qty_id')[$k];
+                $id = $request->input('qty_id')[$k] ?? null;
+
+                // A negative line would lower the total of the whole cart.
+                if ($id === null || (int) $qty < 1) {
+                    continue;
+                }
+
                 $cart = $this->repository->findById($id);
 
-                if (! $cart) {
+                if (! $cart || $cart->order_id !== null) {
                     continue;
                 }
 

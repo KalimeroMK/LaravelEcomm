@@ -6,6 +6,7 @@ namespace Modules\User\Database\Seeders;
 
 use Exception;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use Modules\User\Models\User;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -161,16 +162,23 @@ class PermissionTableSeeder extends Seeder
      */
     private function createUserWithRole(string $name, string $email, string $roleName): void
     {
+        // The well-known demo password must never reach a live shop.
+        $password = app()->environment('production') ? Str::password(20) : 'password';
+
         $user = User::firstOrCreate(
             ['email' => $email],
             [
                 'name' => $name,
-                'password' => bcrypt('password'),
+                'password' => bcrypt($password),
             ]
         );
 
         if (! $user instanceof User) {
             throw new Exception('User creation did not return a User model instance.');
+        }
+
+        if ($user->wasRecentlyCreated && app()->environment('production')) {
+            $this->command?->warn("{$email} password: {$password}");
         }
 
         $user->syncRoles([$roleName]);

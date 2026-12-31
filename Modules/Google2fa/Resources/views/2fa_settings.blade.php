@@ -12,7 +12,7 @@
                             referred to as factors) to verify your identity. Two factor authentication protects against
                             phishing, social engineering and password brute force attacks and secures your logins from
                             attackers exploiting weak or stolen credentials.</p>
-                        @if(!isset($user) || $user->loginSecurity == null)
+                        @if(! $secret_key)
                             {{-- Generate 2FA Secret --}}
                             <form method="POST" action="{{ route('admin.generate2faSecret') }}">
                                 {{ csrf_field() }}

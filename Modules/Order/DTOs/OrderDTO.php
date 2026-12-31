@@ -82,7 +82,17 @@ readonly class OrderDTO
             $data['status'] ?? null,
             isset($data['payer_id']) ? (int) $data['payer_id'] : null,
             $data['transaction_reference'] ?? null,
-            isset($data['created_at']) && $data['created_at'] instanceof Carbon
+            first_name: isset($data['first_name']) ? (string) $data['first_name'] : null,
+            last_name: isset($data['last_name']) ? (string) $data['last_name'] : null,
+            email: isset($data['email']) ? (string) $data['email'] : null,
+            phone: isset($data['phone']) ? (string) $data['phone'] : null,
+            country: isset($data['country']) ? (string) $data['country'] : null,
+            city: isset($data['city']) ? (string) $data['city'] : null,
+            state: isset($data['state']) ? (string) $data['state'] : null,
+            address1: isset($data['address1']) ? (string) $data['address1'] : null,
+            address2: isset($data['address2']) ? (string) $data['address2'] : null,
+            post_code: isset($data['post_code']) ? (string) $data['post_code'] : null,
+            created_at: isset($data['created_at']) && $data['created_at'] instanceof Carbon
                 ? $data['created_at']->format('Y-m-d H:i:s')
                 : $data['created_at'] ?? null,
         );

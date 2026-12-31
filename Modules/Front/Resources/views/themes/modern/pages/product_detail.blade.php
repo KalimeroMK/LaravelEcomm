@@ -152,6 +152,7 @@
                             <h4>Add Your Review</h4>
                             <form method="POST" action="{{ route('product.review.store', $product_detail->slug) }}" class="mb-40">
                                 @csrf
+<x-honeypot />
                                 <input type="hidden" name="product_id" value="{{ $product_detail->id }}">
                                 
                                 <div class="form-group">

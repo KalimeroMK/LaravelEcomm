@@ -16,7 +16,6 @@ use Modules\Order\Actions\StoreOrderAction;
 use Modules\Order\DTOs\OrderDTO;
 use Modules\Order\Http\Requests\Store as OrderStoreRequest;
 use Modules\Order\Models\Order;
-use Modules\Shipping\Repository\ShippingRepository;
 use Throwable;
 
 class ProcessCheckoutAction
@@ -24,7 +23,6 @@ class ProcessCheckoutAction
     public function __construct(
         private readonly StoreOrderAction $storeOrderAction,
         private readonly ApplyCouponAction $applyCouponAction,
-        private readonly ShippingRepository $shippingRepository,
         private readonly QuoteNanoPaymentAction $quoteNanoPaymentAction,
         private readonly CreateNanoPaymentAction $createNanoPaymentAction,
     ) {}
@@ -62,10 +60,14 @@ class ProcessCheckoutAction
 
         if (Helper::cartRequiresShipping($userId)) {
             $shippingId = $request->input('shipping');
-            if ($shippingId) {
-                $shipping = $this->shippingRepository->find((int) $shippingId);
-                $shippingCost = $shipping?->price ?? 0;
+            $shipping = $shippingId ? Helper::shipping()->firstWhere('id', (int) $shippingId) : null;
+
+            if (! $shipping && Helper::shipping()->isNotEmpty()) {
+                return redirect()->back()->withInput()->with('error', __('Please choose a shipping method.'));
             }
+
+            $shippingId = $shipping?->id;
+            $shippingCost = $shipping?->price ?? 0;
         }
 
         // Coupon

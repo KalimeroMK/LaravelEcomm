@@ -19,8 +19,8 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'rolesEnabled' => env('LARAVEL_LOGGER_ROLES_ENABLED', false),
-    'rolesMiddlware' => env('LARAVEL_LOGGER_ROLES_MIDDLWARE', 'role:admin'),
+    'rolesEnabled' => true,
+    'rolesMiddlware' => 'role:admin|super-admin',
 
     /*
     |--------------------------------------------------------------------------

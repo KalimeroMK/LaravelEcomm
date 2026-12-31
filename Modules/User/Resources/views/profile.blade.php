@@ -89,7 +89,7 @@
                             <div class="col-6">
                                 @if(isset($profile['loginSecurity']) && $profile['loginSecurity']['google2fa_enable'] ?? false)
                                     <a class="btn btn-warning"
-                                       href="{{ route('admin.google-disable2fa') }}">@lang('partials.2fa_disable')
+                                       href="{{ route('admin.2fa') }}">@lang('partials.2fa_disable')
                                     </a>
                                 @else
                                     <a class="btn btn-secondary"

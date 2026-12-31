@@ -43,6 +43,7 @@ class Store extends CoreRequest
         $this->merge([
             'user_id' => $user?->id,
             'payment_status' => 'pending',
+            'status' => 'pending',
         ]);
     }
 }

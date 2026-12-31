@@ -85,6 +85,8 @@ class InvoiceController extends Controller
 
     public function download(Invoice $invoice): Response
     {
+        $this->authorize('view', $invoice);
+
         // TODO: Implement PDF generation
         // For now, return a simple response
         return response()->view('billing::invoices.pdf', ['invoice' => $invoice])

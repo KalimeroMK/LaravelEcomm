@@ -8,7 +8,7 @@ use Modules\Billing\DTOs\StripeDTO;
 use Stripe\Charge;
 use Stripe\Stripe;
 
-readonly class CreateStripeChargeAction
+class CreateStripeChargeAction
 {
     public function execute(StripeDTO $dto): Charge
     {

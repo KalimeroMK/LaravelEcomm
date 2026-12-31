@@ -14,7 +14,7 @@ return [
     */
     'route' => [
         'prefix' => 'translations',
-        'middleware' => ['web', 'auth'],
+        'middleware' => ['web', 'auth', 'role:admin|super-admin'],
     ],
 
     /**

@@ -27,13 +27,21 @@ class OrderPolicy
         return true; // Any authenticated user can create orders
     }
 
+    /**
+     * Status, stock and the order record are the shop's to change.
+     */
     public function update(User $user, Order $order): bool
     {
-        return $user->hasAnyRole(['admin', 'super-admin']) || $user->id === $order->user_id;
+        return $user->hasAnyRole(['admin', 'super-admin']);
     }
 
     public function delete(User $user, Order $order): bool
     {
-        return $user->hasAnyRole(['admin', 'super-admin']) || $user->id === $order->user_id;
+        return $user->hasAnyRole(['admin', 'super-admin']);
+    }
+
+    public function viewIncome(User $user): bool
+    {
+        return $user->hasAnyRole(['admin', 'super-admin']);
     }
 }

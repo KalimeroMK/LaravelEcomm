@@ -31,6 +31,7 @@
                         <!-- Form -->
                         <form class="form" method="post" action="{{route('register.submit')}}">
                             @csrf
+<x-honeypot />
                             <div class="row">
                                 <div class="col-12">
                                     <div class="form-group">

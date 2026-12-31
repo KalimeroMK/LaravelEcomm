@@ -31,7 +31,7 @@ class Store extends CoreRequest
             'coupon' => 'nullable|numeric',
             'phone' => 'numeric|required',
             'post_code' => 'string|nullable',
-            'email' => 'string|required',
+            'email' => 'string|required|email',
             'cart' => new CartRule, // Ensure this custom rule is properly included
         ];
     }

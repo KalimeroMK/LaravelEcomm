@@ -256,6 +256,7 @@
                                                                 <form class="form" method="post"
                                                                       action="{{route('product.review.store',$product_detail->slug)}}">
                                                                     @csrf
+<x-honeypot />
                                                                     <input type="hidden" name="product_id"
                                                                            value="{{$product_detail->id}}">
                                                                     <div class="row">

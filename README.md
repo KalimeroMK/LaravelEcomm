@@ -92,6 +92,8 @@ php artisan serve
 
 ### Default Credentials
 
+Local and demo data only. When `APP_ENV=production`, the seeder creates random passwords and prints them once.
+
 | Role | URL | Email | Password |
 |------|-----|-------|----------|
 | **Admin** | `/admin` | `superadmin@mail.com` | `password` |

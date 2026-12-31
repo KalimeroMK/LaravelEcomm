@@ -13,6 +13,7 @@ declare(strict_types=1);
 |
  */
 
+use Spatie\Honeypot\ProtectAgainstSpam;
 use Modules\Product\Http\Controllers\DownloadController;
 use Modules\Product\Http\Controllers\ProductComparisonController;
 use Modules\Product\Http\Controllers\ProductController;
@@ -61,11 +62,13 @@ Route::prefix('products/compare')->group(function (): void {
     Route::get('/', [ProductComparisonController::class, 'showComparison'])->name('products.compare.show');
 });
 
-Route::post('reviews/{slug}', [ProductReviewController::class, 'store'])->name('product.review.store');
+Route::post('reviews/{slug}', [ProductReviewController::class, 'store'])
+    ->middleware(['throttle:public-form', ProtectAgainstSpam::class])
+    ->name('product.review.store');
 Route::post(
     'generate-description',
     [ProductController::class, 'generateDescription']
-)->name('products.generate-description');
+)->middleware(['auth', 'role_or_permission:admin|super-admin|product-create'])->name('products.generate-description');
 
 // Configurable Product Routes
 Route::prefix('admin/products')->middleware(['auth'])->group(function (): void {

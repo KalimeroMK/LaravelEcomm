@@ -74,6 +74,7 @@
                                             <form class="form comment_form" id="commentForm"
                                                   action="{{route('post-comment.store',$post->slug)}}" method="POST">
                                                 @csrf
+<x-honeypot />
                                                 <div class="row">
                                                     <div class="col-lg-6 col-md-6 col-12">
                                                         <div class="form-group">
@@ -203,6 +204,7 @@
                             <h4>Subscribe & get news <br> latest updates.</h4>
                             <form action="{{route('subscribe')}}" method="POST">
                                 @csrf
+<x-honeypot />
                                 <div class="form-inner">
                                     <input type="email" name="email" placeholder="Enter your email">
                                     <button type="submit" class="btn mt-2">Submit</button>

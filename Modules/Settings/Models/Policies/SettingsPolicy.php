@@ -26,7 +26,7 @@ class SettingsPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->hasAnyRole(['admin', 'super-admin']);
     }
 
     /**
@@ -34,7 +34,7 @@ class SettingsPolicy
      */
     public function view(User $user, Setting $setting): bool
     {
-        return true;
+        return $user->hasAnyRole(['admin', 'super-admin']);
     }
 
     /**

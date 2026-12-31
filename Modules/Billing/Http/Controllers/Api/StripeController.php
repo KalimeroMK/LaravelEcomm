@@ -27,30 +27,37 @@ class StripeController extends CoreController
      */
     public function stripe(StripeData $request): JsonResponse
     {
-        $dto = StripeDTO::fromRequest($request);
-
         try {
-            $transactionId = DB::transaction(function () use ($dto, $request): string {
-                // Execute charge first — throws on failure
-                $this->createAction->execute($dto);
+            $transactionId = DB::transaction(function () use ($request): string {
+                // The lock keeps two requests from charging the same order twice.
+                $order = Order::query()
+                    ->where('user_id', $request->user()->id)
+                    ->lockForUpdate()
+                    ->findOrFail($request->integer('order_id'));
 
-                $txId = 'stripe_'.uniqid();
-
-                if ($request->has('order_id')) {
-                    $order = Order::lockForUpdate()->find($request->input('order_id'));
-                    if ($order) {
-                        if ($order->payment_status === 'paid') {
-                            throw new \RuntimeException('Order already paid');
-                        }
-                        $order->update([
-                            'payment_status'        => 'paid',
-                            'status'                => 'processing',
-                            'transaction_reference' => $txId,
-                        ]);
-                    }
+                // Nano and PayPal orders wait for their own payment.
+                if ($order->payment_status !== 'pending'
+                    || ! in_array($order->status, ['pending', 'processing'], true)
+                    || ! in_array($order->payment_method, ['cod', 'stripe'], true)) {
+                    throw new \RuntimeException('This order cannot be paid by card');
                 }
 
-                return $txId;
+                $charge = $this->createAction->execute(new StripeDTO(
+                    amount: (float) $order->total_amount,
+                    currency: 'usd',
+                    source: $request->string('stripeToken')->toString(),
+                    description: 'Order '.$order->order_number,
+                ));
+
+                // Refunds need the charge id.
+                $order->update([
+                    'payment_method' => 'stripe',
+                    'payment_status' => 'paid',
+                    'status' => 'processing',
+                    'transaction_reference' => $charge->id,
+                ]);
+
+                return $charge->id;
             });
 
             return $this

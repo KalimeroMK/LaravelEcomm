@@ -99,6 +99,7 @@
                             <h4>Subscribe & get news <br> latest updates.</h4>
                             <form action="{{ route('subscribe') }}" method="POST">
                                 @csrf
+<x-honeypot />
                                 <div class="form-inner">
                                     <input type="email" name="email" placeholder="Enter your email">
                                     <button type="submit" class="btn mt-2">Submit</button>

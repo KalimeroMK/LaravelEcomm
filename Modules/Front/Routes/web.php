@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\LocaleMiddleware;
 use Illuminate\Support\Facades\Route;
+use Spatie\Honeypot\ProtectAgainstSpam;
 use Modules\Front\Http\Controllers\FrontController;
 use Modules\Front\Http\Controllers\PlaceholderImageController;
 
@@ -33,7 +34,9 @@ Route::group([
     // Static Pages
     Route::get('/about-us', [FrontController::class, 'aboutUs'])->name('front.about-us');
     Route::get('/contact', [FrontController::class, 'contact'])->name('front.contact');
-    Route::post('/contact/message', [FrontController::class, 'messageStore'])->name('front.store-message');
+    Route::post('/contact/message', [FrontController::class, 'messageStore'])
+        ->middleware(['throttle:public-form', ProtectAgainstSpam::class])
+        ->name('front.store-message');
     
     // Product Routes
     Route::get('/products', [FrontController::class, 'products'])->name('front.products');
@@ -76,7 +79,9 @@ Route::group([
     // Cart Routes (Public)
     Route::get('/cart', [FrontController::class, 'cart'])->name('front.cart');
     Route::post('/cart/add', [FrontController::class, 'cartAdd'])->name('front.cart.add');
-    Route::post('/cart/order', [FrontController::class, 'store'])->name('front.cart.order');
+    Route::post('/cart/order', [FrontController::class, 'store'])
+        ->middleware('throttle:public-form')
+        ->name('front.cart.order');
     
     // Recently Viewed
     Route::get('/recently-viewed', [FrontController::class, 'recentlyViewed'])->name('front.recently-viewed');
@@ -89,7 +94,9 @@ Route::group([
     Route::get('/enhanced-wishlist', [FrontController::class, 'enhancedWishlist'])->name('front.enhanced-wishlist');
     
     // Newsletter
-    Route::post('/subscribe', [Modules\Front\Http\Controllers\Api\FrontController::class, 'subscribe'])->name('subscribe');
+    Route::post('/subscribe', [Modules\Front\Http\Controllers\Api\FrontController::class, 'subscribe'])
+        ->middleware(['throttle:public-form', ProtectAgainstSpam::class])
+        ->name('subscribe');
     Route::get('/validation/{token}', [FrontController::class, 'verifyNewsletter'])->name('validation');
     Route::get('/delete/{token}', [FrontController::class, 'deleteNewsletter'])->name('delete-newsletter');
     

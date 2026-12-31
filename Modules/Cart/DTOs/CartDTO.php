@@ -25,30 +25,19 @@ readonly class CartDTO
     {
         $data = $request->validated();
 
-        // Get product_id from slug if slug is provided
-        $product_id = $data['product_id'] ?? null;
-        if (isset($data['slug']) && ! $product_id) {
-            $product = Product::where('slug', $data['slug'])->first();
-            $product_id = $product?->id;
-        }
+        $product = isset($data['slug'])
+            ? Product::where('slug', $data['slug'])->first()
+            : Product::find($data['product_id'] ?? $existing?->product_id);
 
-        // Auto-calculate price and amount from product if not provided
-        $price = $data['price'] ?? $existing?->price;
-        $quantity = $data['quantity'] ?? $existing?->quantity ?? 1;
-        $amount = $data['amount'] ?? $existing?->amount;
-
-        if (! $price && $product_id) {
-            $product = Product::find($product_id);
-            $price = $product?->price;
-        }
-
-        if (! $amount && $price && $quantity) {
-            $amount = $price * $quantity;
-        }
+        // Always priced from the product, so a changed product or quantity
+        // cannot keep the old line's price or amount.
+        $price = $product?->price ?? $existing?->price;
+        $quantity = (int) ($data['quantity'] ?? $existing?->quantity ?? 1);
+        $amount = $price === null ? null : $price * $quantity;
 
         return new self(
             $id,
-            $product_id ?? $existing?->product_id,
+            $product?->id ?? $existing?->product_id,
             $quantity,
             $data['user_id'] ?? $existing?->user_id ?? auth()->id(),
             $price,

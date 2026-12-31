@@ -41,6 +41,7 @@
                 @endif
                 <form class="user" method="POST" action="{{ route('password.email') }}">
                     @csrf
+<x-honeypot />
                     <div class="form-group">
                         <input type="email"
                                class="form-control form-control-user @error('email') is-invalid @enderror"

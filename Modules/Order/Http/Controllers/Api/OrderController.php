@@ -117,7 +117,7 @@ class OrderController extends CoreController
      */
     public function incomeChart(): JsonResponse
     {
-        $this->authorize('viewAny', Order::class);
+        $this->authorize('viewIncome', Order::class);
 
         $data = $this->getIncomeChartAction->execute();
 
