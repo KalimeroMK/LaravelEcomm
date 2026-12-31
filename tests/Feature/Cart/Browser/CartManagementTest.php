@@ -16,6 +16,7 @@ beforeEach(function () {
     $this->brand = Brand::factory()->create();
     $this->product = Product::factory()->withCategories()->create([
         'brand_id' => $this->brand->id,
+        'stock' => 10,
     ]);
 });
 

@@ -56,7 +56,7 @@ class CartTest extends TestCase
     #[Test]
     public function test_create_cart(): TestResponse
     {
-        $product = Product::factory()->create();
+        $product = Product::factory()->create(['stock' => 10]);
         $user = User::factory()->create();
 
         $data = [
@@ -73,7 +73,7 @@ class CartTest extends TestCase
     #[Test]
     public function test_update_cart(): TestResponse
     {
-        $product = Product::factory()->create();
+        $product = Product::factory()->create(['stock' => 10]);
         $id = Cart::factory()->create([
             'product_id' => $product->id,
             'user_id' => $this->user->id, // Use the authenticated user
